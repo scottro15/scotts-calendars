@@ -37,13 +37,21 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>">
   <title>SANDY — the scheduling app</title>
-  <link rel="stylesheet" href="dist/styles.css?v=20261112-notes-fluid">
-  <link rel="stylesheet" href="dist/tablet.css?v=20261112-notes-fluid" media="(min-width: 768px)">
-  <!-- Skeleton loading screen (Scott 2026-11-01, t174u): shimmering blocks shaped like Today / Home / To-Do, painted from
-       this inline CSS + the inline script after the top bar, before any app JS runs. Only on a first open (no saved copy on
-       this device); with saved data the app paints it straight away as before. Cross-fades out as the real page fills in. -->
+  <!-- t200u: the stylesheets are linked just after the inline skeleton at the top of <body>, so the skeleton paints the
+       moment the HTML arrives instead of waiting for ~33 KB of CSS; these preloads start the download straight away. -->
+  <link rel="preload" as="style" href="dist/styles.css?v=20261112-notes-fluid" fetchpriority="high">
+  <link rel="preload" as="style" href="dist/tablet.css?v=20261112-notes-fluid" media="(min-width: 768px)">
+  <!-- Skeleton loading screen (Scott 2026-11-01 t174u; every open since 2026-11-14 t200u): a top bar, nav and shimmering
+       blocks shaped like Today / Home / To-Do, painted from this inline CSS + the first script in <body>, before the
+       stylesheets or any app JS arrive. Cross-fades out as the real page fills in. -->
   <style>
-    .skel { position: fixed; left: 0; right: 0; bottom: 0; top: 56px; z-index: 65; overflow: hidden; background: var(--bg, #f8fafc);
+    html { background: #f8fafc; } html.dark { background: #0b1220; } body { margin: 0; }
+    /* until dist/styles.css has loaded only the skeleton shows (no unstyled flash on engines that paint early) */
+    html:not(.css-ok) body > :not(#skel) { visibility: hidden !important; }
+    .skel-top { position: fixed; left: 0; right: 0; top: 0; height: var(--skel-top, calc(max(10px, env(safe-area-inset-top)) + 45px)); z-index: 66; background: #111827;
+      color: #fff; display: flex; align-items: flex-end; padding: 0 14px 12px; box-sizing: border-box; font: 700 18px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    html.dark .skel-top { background: #0f172a; border-bottom: 1px solid #243047; }
+    .skel { position: fixed; left: 0; right: 0; bottom: 0; top: var(--skel-top, calc(max(10px, env(safe-area-inset-top)) + 45px)); z-index: 65; overflow: hidden; background: var(--bg, #f8fafc);
       padding: 14px 14px 0; pointer-events: none; animation: skel-in .18s ease-out both; transition: opacity .24s ease; }
     .skel.skel-out { opacity: 0; }
     .skel .sk { display: block; border-radius: 8px; background: #e5e7eb; background-image: linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,.65) 50%, rgba(255,255,255,0) 100%);
@@ -73,6 +81,53 @@
   </style>
 </head>
 <body>
+  <script>
+  // Skeleton (t174u, t200u): painted on EVERY open, first thing in <body>, before any stylesheet or app script. With saved data the
+  // app still needs its ~1 MB of code before it can draw, so the skeleton covers that wait too; it fades out at the first real paint.
+  (function () {
+    try {
+      var q = new URLSearchParams(location.search), t = q.get('tab'), st = null;
+      try { st = sessionStorage.getItem('sandy.tab'); } catch (_) {}
+      var tab = /^(home|today|todo|search|profile)$/.test(t || '') ? t : (st && /^(today|todo)$/.test(st) ? st : 'home');
+      var other = !!q.get('review') || !/^(home|today|todo)$/.test(tab); if (other) tab = 'other'; // other pages: top bar + nav only
+      var wide = innerWidth >= 768;
+      var sk = function (c, st) { return '<i class="sk ' + c + '"' + (st ? ' style="' + st + '"' : '') + '></i>'; };
+      var rows = function (n) { var h = ''; for (var j = 0; j < n; j++) h += '<div class="sk-row">' + sk('sk-time') + '<div class="sk-col">' + sk('sk-t', 'width:' + (78 - j * 9) + '%;margin:0') + sk('sk-t', 'width:' + (44 - j * 4) + '%') + '</div></div>'; return h; };
+      var card = function (inner) { return '<div class="sk-card">' + inner + '</div>'; };
+      var html;
+      if (tab === 'other') html = '';
+      else if (tab === 'today') {
+        var head = card(sk('sk-h') + sk('sk-t', 'width:32%') + sk('sk-t', 'width:62%;margin-top:16px') + rows(2));
+        html = wide ? head + '<div class="sk-cols"><div>' + card(sk('sk-t', 'width:40%;margin:0') + rows(3)) + '</div><div>' + card(sk('sk-t', 'width:40%;margin:0') + rows(3)) + '</div></div>'
+                    : head + card(sk('sk-t', 'width:30%;margin:0') + rows(3)) + card(sk('sk-t', 'width:36%;margin:0') + rows(2));
+      } else if (tab === 'todo') {
+        var tr = ''; for (var k = 0; k < 5; k++) tr += '<div class="sk-row">' + sk('sk-dot') + '<div class="sk-col">' + sk('sk-t', 'width:' + (70 - k * 8) + '%;margin:0') + sk('sk-t', 'width:30%') + '</div></div>';
+        html = sk('sk-h', 'width:30%;height:28px') + sk('sk-pill', 'height:44px;margin-top:14px;border-radius:12px') + '<div class="sk-row">' + sk('sk-pill') + sk('sk-pill') + sk('sk-pill') + sk('sk-pill') + '</div>' + card(sk('sk-t', 'width:34%;margin:0') + tr);
+      } else {
+        var cells = ''; for (var c = 0; c < 35; c++) cells += sk('sk-cell');
+        html = wide ? card(sk('sk-t', 'width:22%;margin:0') + '<div class="sk-row">' + sk('sk-pill') + sk('sk-pill') + sk('sk-pill') + sk('sk-pill') + '</div>' + rows(2)) +
+                      card(sk('sk-h', 'width:30%;margin:0 auto') + '<div class="sk-grid">' + cells + '</div>')
+                    : '<div class="sk-row" style="margin:0">' + sk('sk-pill', 'flex:none;width:76px') + sk('sk-h', 'width:auto;flex:1;margin:0 10px') + sk('sk-pill', 'flex:none;width:120px') + '</div>' +
+                      card(sk('sk-t', 'width:40%;margin:0') + rows(3)) + card(sk('sk-t', 'width:40%;margin:0') + rows(3));
+      }
+      var el = document.createElement('div'); el.id = 'skel'; el.className = 'skel'; el.setAttribute('aria-hidden', 'true'); el.dataset.tab = tab;
+      el.innerHTML = html + sk('sk-nav');
+      var top = document.createElement('div'); top.className = 'skel-top'; top.textContent = 'SANDY'; el.appendChild(top);
+      document.body.appendChild(el); document.documentElement.classList.add('skel-on');
+      var gone = false;
+      // the app calls SandySkel.ready('today'|'home'|'todo') once that page shows real data; anything else (sign-in, a dialog) just ends it
+      window.SandySkel = { tab: tab, ready: function (what) { if (gone || (what && what !== tab && what !== 'any')) return; gone = true;
+        document.documentElement.classList.remove('skel-on'); var e = document.getElementById('skel'); if (!e) return;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) { e.remove(); return; }
+        e.classList.add('skel-out'); setTimeout(function () { e.remove(); }, 260); } };
+      if (tab === 'other') addEventListener('load', function () { setTimeout(function () { window.SandySkel.ready('any'); }, 50); });
+      setTimeout(function () { window.SandySkel.ready('any'); }, 25000); // never stuck (12 s was shorter than a first open on a slow 3G line)
+    } catch (_) {}
+  })();
+  </script>
+  <link rel="stylesheet" href="dist/styles.css?v=20261112-notes-fluid" onload="document.documentElement.classList.add('css-ok')" onerror="document.documentElement.classList.add('css-ok')">
+  <link rel="stylesheet" href="dist/tablet.css?v=20261112-notes-fluid" media="(min-width: 768px)">
+  <script>document.documentElement.classList.add('css-ok'); /* scripts wait for the stylesheet above, so it has loaded by now */</script>
   <!-- Sign-in gate (only shown when Supabase sync is configured) -->
   <div id="authGate" class="auth-gate" hidden>
     <div class="auth-card">
@@ -110,49 +165,6 @@
          "new event" action that the + , the tablet rail's New and the home-screen "New event" shortcut all click. -->
     <button id="addBtn" class="primary" hidden tabindex="-1" aria-hidden="true">+ New</button>
   </header>
-  <script>
-  // Skeleton (t174u): which page will open, and is there a saved copy here? (saved copy → no skeleton: the app paints it at once)
-  (function () {
-    try {
-      var ls = localStorage, has = false;
-      for (var i = 0; i < ls.length; i++) { var lk = ls.key(i) || ''; if (lk.indexOf('sandy.snap.v1.') === 0 || lk === 'scottcal.events.v1') { has = true; break; } }
-      var q = new URLSearchParams(location.search), t = q.get('tab'), st = null;
-      try { st = sessionStorage.getItem('sandy.tab'); } catch (_) {}
-      var tab = /^(home|today|todo|search|profile)$/.test(t || '') ? t : (st && /^(today|todo)$/.test(st) ? st : 'home');
-      if (has || q.get('review') || !/^(home|today|todo)$/.test(tab)) return;
-      var tb = document.querySelector('.topbar'), wide = innerWidth >= 768;
-      var sk = function (c, st) { return '<i class="sk ' + c + '"' + (st ? ' style="' + st + '"' : '') + '></i>'; };
-      var rows = function (n) { var h = ''; for (var j = 0; j < n; j++) h += '<div class="sk-row">' + sk('sk-time') + '<div class="sk-col">' + sk('sk-t', 'width:' + (78 - j * 9) + '%;margin:0') + sk('sk-t', 'width:' + (44 - j * 4) + '%') + '</div></div>'; return h; };
-      var card = function (inner) { return '<div class="sk-card">' + inner + '</div>'; };
-      var html;
-      if (tab === 'today') {
-        var head = card(sk('sk-h') + sk('sk-t', 'width:32%') + sk('sk-t', 'width:62%;margin-top:16px') + rows(2));
-        html = wide ? head + '<div class="sk-cols"><div>' + card(sk('sk-t', 'width:40%;margin:0') + rows(3)) + '</div><div>' + card(sk('sk-t', 'width:40%;margin:0') + rows(3)) + '</div></div>'
-                    : head + card(sk('sk-t', 'width:30%;margin:0') + rows(3)) + card(sk('sk-t', 'width:36%;margin:0') + rows(2));
-      } else if (tab === 'todo') {
-        var tr = ''; for (var k = 0; k < 5; k++) tr += '<div class="sk-row">' + sk('sk-dot') + '<div class="sk-col">' + sk('sk-t', 'width:' + (70 - k * 8) + '%;margin:0') + sk('sk-t', 'width:30%') + '</div></div>';
-        html = sk('sk-h', 'width:30%;height:28px') + sk('sk-pill', 'height:44px;margin-top:14px;border-radius:12px') + '<div class="sk-row">' + sk('sk-pill') + sk('sk-pill') + sk('sk-pill') + sk('sk-pill') + '</div>' + card(sk('sk-t', 'width:34%;margin:0') + tr);
-      } else {
-        var cells = ''; for (var c = 0; c < 35; c++) cells += sk('sk-cell');
-        html = wide ? card(sk('sk-t', 'width:22%;margin:0') + '<div class="sk-row">' + sk('sk-pill') + sk('sk-pill') + sk('sk-pill') + sk('sk-pill') + '</div>' + rows(2)) +
-                      card(sk('sk-h', 'width:30%;margin:0 auto') + '<div class="sk-grid">' + cells + '</div>')
-                    : '<div class="sk-row" style="margin:0">' + sk('sk-pill', 'flex:none;width:76px') + sk('sk-h', 'width:auto;flex:1;margin:0 10px') + sk('sk-pill', 'flex:none;width:120px') + '</div>' +
-                      card(sk('sk-t', 'width:40%;margin:0') + rows(3)) + card(sk('sk-t', 'width:40%;margin:0') + rows(3));
-      }
-      var el = document.createElement('div'); el.id = 'skel'; el.className = 'skel'; el.setAttribute('aria-hidden', 'true'); el.dataset.tab = tab;
-      el.innerHTML = html + sk('sk-nav');
-      if (tb) el.style.top = tb.offsetHeight + 'px';
-      document.body.appendChild(el); document.documentElement.classList.add('skel-on');
-      var gone = false;
-      // the app calls SandySkel.ready('today'|'home'|'todo') once that page shows real data; anything else (sign-in, a dialog) just ends it
-      window.SandySkel = { tab: tab, ready: function (what) { if (gone || (what && what !== tab && what !== 'any')) return; gone = true;
-        document.documentElement.classList.remove('skel-on'); var e = document.getElementById('skel'); if (!e) return;
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) { e.remove(); return; }
-        e.classList.add('skel-out'); setTimeout(function () { e.remove(); }, 260); } };
-      setTimeout(function () { window.SandySkel.ready('any'); }, 12000); // never stuck
-    } catch (_) {}
-  })();
-  </script>
 
   <div class="layout">
 

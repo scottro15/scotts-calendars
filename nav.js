@@ -152,6 +152,7 @@
     if (t === 'todo') renderTodo();
     if (t === 'search') { renderSearch(); if (opts.focus) $('searchBox').focus(); }
     if (t === 'profile') renderProfile();
+    if ((t === 'search' || t === 'profile') && window.SandySkel) requestAnimationFrame(() => SandySkel.ready('any')); // t200u: these pages draw at once
   }
 
   // ------------------------------------------------------------------ Today
