@@ -2509,3 +2509,27 @@ html.reduce-motion .topbar .ai-btn { animation: none; box-shadow: 0 0 0 1px rgba
 @keyframes aiBusy { from { opacity: 1; } to { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .topbar .ai-btn.lazy-busy { animation: none; opacity: .6; } }
 html.reduce-motion .topbar .ai-btn.lazy-busy { animation: none; opacity: .6; }
+
+/* ===== t205u: keyboard avoidance on every typing screen (app.js keyboardFit, quicksheet.js) =====
+   - dialogs glide back to full size (200 ms) when the keyboard goes away, and the sheet slides to its new place (app.js glide); no motion when reduced
+   - the action bar of every dialog (Send / Invite / Save / Add) is pinned just above the keyboard while it is up
+   - the to-do sheet's footer (Add / Save) is pinned inside the sheet when the sheet has to scroll (short screens)
+   - the sign-in card and first-run setup centre in the area above the keyboard
+   - fields keep some room below them when the browser scrolls them into view (the button under the field shows) */
+dialog:not(.kb-fit) { transition: max-height .2s cubic-bezier(.2, .9, .3, 1); } /* shrinks at once (the keyboard is covering that part anyway), grows back smoothly */
+@media (prefers-reduced-motion: reduce) { dialog:not(.kb-fit) { transition: none; } }
+dialog.kb-fit:not(#eventDialog) form > .data-btns:last-child, dialog.kb-fit:not(#eventDialog) form > .dialog-actions {
+  position: sticky; bottom: 0; z-index: 5; background: var(--panel, #fff); padding: 8px 0 max(8px, env(safe-area-inset-bottom)); margin-bottom: 0;
+  box-shadow: 0 -8px 10px -8px rgba(17, 24, 39, .18); }
+html.dark dialog.kb-fit:not(#eventDialog) form > .data-btns:last-child, html.dark dialog.kb-fit:not(#eventDialog) form > .dialog-actions { box-shadow: 0 -8px 10px -8px rgba(0, 0, 0, .55); }
+html:not(.lay-tablet) .qs-sheet .qs-foot { position: sticky; bottom: 0; z-index: 3; background: var(--qs-bg); margin-bottom: -10px; padding-bottom: 10px; }
+html.lay-tablet body.tab-todo .qs-sheet:not(.qs-editing) .qs-foot { position: sticky; bottom: 0; z-index: 3; background: var(--qs-bg); }
+.qs-sheet { scroll-padding-bottom: 72px; }
+.auth-gate.kb-fit, .onb.kb-fit { overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; }
+.auth-gate.kb-fit > .auth-card { margin: auto; }
+.onb.kb-fit > .onb-card { margin: auto 0; }
+textarea, input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):not([type=file]) { scroll-margin-block: 12px 72px; }
+/* short room above the keyboard (phone on its side, tablet in landscape): the to-do details pane gives up its header */
+html.lay-tablet body.kb-short.tab-todo .qs-pane-head { display: none; }
+html.lay-tablet body.kb-short.tab-todo .qs-sheet { top: 0; }
+html.lay-tablet body.kb-short.tab-todo .qs-editing .qs-foot { top: auto; }

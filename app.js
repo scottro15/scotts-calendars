@@ -1078,16 +1078,32 @@
   // not shrunk to the leftover room; an inner scrollbar is only a last resort if one field would be
   // taller than the visible band above the keyboard and Save. Other fields (SI, to-do) keep their own
   // size caps and still get the same-frame caret follow.
+  // t205u: the same fit now covers every screen where Scott types: the sign-in gate and first-run setup (the card
+  // centres in the area above the keyboard), short screens (a phone on its side, an iPhone SE: dialogs may be as short
+  // as the room there is), a pinned action bar (Send / Invite / Save / Add) in every dialog and in the to-do sheet,
+  // the field's own button revealed with it (Save home, Email me a code) when both fit, a smooth 200 ms glide for the
+  // sheet resize and for the first scroll to a field, and Feedback boxes that grow with the text like Notes.
   (function keyboardFit() {
     const vv = window.visualViewport; if (!vv) return;
     const TEXT = 'textarea, input:not([type]), input[type=text], input[type=search], input[type=url], input[type=email], input[type=tel], input[type=number], [contenteditable=""], [contenteditable="true"]';
-    const NOTE = '#event-notes, #dayNote, #ibBody';
+    const NOTE = '#event-notes, #dayNote, #ibBody, #fbBody, .fbr-text';
+    const BARS = '.dialog-actions, .qs-foot, .data-btns'; // action bars that may be pinned above the keyboard (sticky)
     const isText = el => !!(el && el.nodeType === 1 && el.matches(TEXT) && !el.readOnly && !el.disabled);
     const isNote = el => !!(el && el.matches && el.matches(NOTE));
     const kbUp = () => window.innerHeight - vv.height >= 120;
     const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
     const fitted = new Set();
-    const unfit = el => {
+    // t205u: FLIP glide. A sheet whose box jumps because the keyboard came up (or went away) slides from where it
+    // was to where it is now in 200 ms instead of snapping (Web Animations; nothing when motion is reduced).
+    const glide = (box, mutate) => {
+      if (!box || reduceMotion() || !box.animate || !box.isConnected) return mutate();
+      const a = box.getBoundingClientRect(); mutate(); const b = box.getBoundingClientRect();
+      const dy = a.top - b.top; if (Math.abs(dy) < 2 || !a.height) return;
+      try { if (box._glide) box._glide.cancel(); box._glide = box.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: 200, easing: 'cubic-bezier(.2,.9,.3,1)' }); } catch (_) {}
+    };
+    const cardOf = el => (el.matches && el.matches('#authGate, .onb')) ? (el.firstElementChild || el) : el;
+    const unfit = el => glide(cardOf(el), () => unfitNow(el));
+    const unfitNow = el => {
       el.classList.remove('kb-fit');
       el.style.maxHeight = el.style.marginTop = el.style.marginBottom = el.style.top = el.style.height = el.style.bottom = el.style.scrollPaddingBottom = '';
       el.style.removeProperty('--kb-save-pad');
@@ -1096,26 +1112,30 @@
     const uncap = ta => { if (ta && ta.dataset.kbCap) { ta.style.maxHeight = ta.style.minHeight = ''; delete ta.dataset.kbCap; } };
     let capped = null;
     // Prefer the dialog/sheet even before it overflows, so we can scroll as the note grows and keep the caret above a sticky Save bar.
-    const scroller = el => {
+    // every scrolling ancestor, innermost first (t205u: a list with its own max-height inside a dialog is two of them)
+    const scrollers = el => {
+      const out = [];
       for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
         const o = getComputedStyle(p).overflowY;
-        if (o === 'auto' || o === 'scroll') return p;
+        if (o === 'auto' || o === 'scroll') out.push(p);
       }
-      return el.closest('dialog, .ai-sheet, .qs-sheet');
+      if (!out.length) { const w = el.closest('dialog, .ai-sheet, .qs-sheet'); if (w) out.push(w); }
+      return out;
     };
+    const scroller = el => scrollers(el)[0] || null;
     function band(el) {
       let top = vv.offsetTop + 6, bot = vv.offsetTop + vv.height - 6;
-      const sc = el ? scroller(el) : null;
-      if (sc) {
+      const chain = el ? scrollers(el) : [];
+      for (const sc of chain) {
         const r = sc.getBoundingClientRect();
         top = Math.max(top, r.top + 6); bot = Math.min(bot, r.bottom - 6);
-        for (const f of sc.querySelectorAll('.dialog-actions')) {
+        for (const f of sc.querySelectorAll(BARS)) {
           if (getComputedStyle(f).position !== 'sticky' || (el && f.contains(el))) continue;
           const fr = f.getBoundingClientRect();
-          if (fr.height && fr.top < bot && fr.bottom > top) bot = Math.min(bot, fr.top - 6);
+          if (fr.height && fr.top < bot && fr.bottom > top) { if (fr.top + fr.height / 2 > (top + bot) / 2) bot = Math.min(bot, fr.top - 6); else top = Math.max(top, fr.bottom + 6); } // pinned at the bottom (usual) or at the top (tablet pane)
         }
       }
-      return { top, bot, room: Math.max(72, Math.floor(bot - top - 8)), sc };
+      return { top, bot, room: Math.max(72, Math.floor(bot - top - 8)), sc: chain[0] || null, chain };
     }
     function caretBox(ta) {
       const cs = getComputedStyle(ta), m = caretBox.m || (caretBox.m = document.createElement('div'));
@@ -1187,7 +1207,18 @@
       }
       return b > bot + 1 || a < top - 1;
     }
-    function ensure(el) {
+    // The button that finishes this field's form (Save home, Email me a code, Send): shown with the field when both fit.
+    function actionFor(el) {
+      const form = el.closest && el.closest('form'); if (!form || el.tagName === 'TEXTAREA') return null;
+      const r = el.getBoundingClientRect();
+      for (const b of form.querySelectorAll('button[type=submit], button.primary')) {
+        if (b.hidden || !b.offsetParent || b.closest('[hidden]')) continue;
+        const bar = b.closest(BARS); if (bar && getComputedStyle(bar).position === 'sticky') continue; // already pinned above the keyboard
+        if (b.getBoundingClientRect().top >= r.bottom - 2) return b;
+      }
+      return null;
+    }
+    function ensure(el, opt) {
       if (!isText(el) || !el.isConnected || !el.offsetParent) return;
       const { top, bot, sc } = band(el);
       const kb = kbUp();
@@ -1207,10 +1238,58 @@
         a = r.top + Math.max(0, c.top) - 8;
         b = r.top + Math.min(r.height, c.bottom) + 8;
       }
-      const d = b > bot ? b - bot : (a < top ? a - top : 0);
-      if (!d) return;
-      if (sc) sc.scrollTop += d; else if (!el.closest('dialog, .ai-sheet, .qs-sheet')) window.scrollBy(0, d);
+      // Each scroller, innermost first, brings the field into its own window; only the outermost one also answers to the
+      // area above the keyboard and the pinned bars (a long list inside a dialog is taller than that area, so it must not
+      // be asked to fit it by itself). Distances are worked out first, then applied, so the layout isn't read mid-way.
+      const chain = scrollers(el), plan = []; let shift = 0;
+      const win = (c, last) => {
+        const cr = c.getBoundingClientRect(); let t = cr.top + 6, bt = cr.bottom - 6;
+        if (last) {
+          t = Math.max(t, vv.offsetTop + 6); bt = Math.min(bt, vv.offsetTop + vv.height - 6);
+          for (const f of c.querySelectorAll(BARS)) {
+            if (getComputedStyle(f).position !== 'sticky' || f.contains(el)) continue;
+            const fr = f.getBoundingClientRect(); if (fr.height && fr.top < bt && fr.bottom > t) { if (fr.top + fr.height / 2 > (t + bt) / 2) bt = Math.min(bt, fr.top - 6); else t = Math.max(t, fr.bottom + 6); }
+          }
+        }
+        return [t, bt];
+      };
+      chain.forEach((c, i) => {
+        const last = i === chain.length - 1, [t, bt] = win(c, last), A = a - shift, Bm = b - shift;
+        let d = Bm > bt ? Bm - bt : (A < t ? A - t : 0);
+        if (last && kb && opt && opt.reveal) { // t205u: also show the field's own button when the two fit together
+          const act = actionFor(el);
+          if (act) { const need = act.getBoundingClientRect().bottom - shift + 8 - bt; if (need > d && A - need >= t) d = need; }
+        }
+        if (!d) return;
+        const room = d > 0 ? c.scrollHeight - c.clientHeight - c.scrollTop : -c.scrollTop;
+        const take = d > 0 ? Math.min(d, Math.max(0, room)) : Math.max(d, Math.min(0, room));
+        if (Math.abs(take) >= 0.5) { plan.push([c, take]); shift += take; }
+      });
+      if (!chain.length) {
+        let d = b > bot ? b - bot : (a < top ? a - top : 0);
+        if (kb && opt && opt.reveal) { const act = actionFor(el); if (act) { const need = act.getBoundingClientRect().bottom + 8 - bot; if (need > d && a - need >= top) d = need; } }
+        if (!d || el.closest('dialog, .ai-sheet, .qs-sheet')) return;
+        if (!!(opt && opt.smooth) && !reduceMotion() && Math.abs(d) > 40) glideScroll(null, d); else { stopGlide(); window.scrollBy(0, d); }
+        return;
+      }
+      if (!plan.length) return;
+      const smooth = !!(opt && opt.smooth) && !reduceMotion() && plan.length === 1 && Math.abs(plan[0][1]) > 40; // small corrections are instant
+      if (smooth) glideScroll(plan[0][0], plan[0][1]);
+      else { stopGlide(); for (const [c, t] of plan) c.scrollTop += t; }
     }
+    // t205u: a 180 ms ease-out glide for the first scroll to a field (browsers' own smooth scroll takes 0.5 s+ and the
+    // caret would sit hidden meanwhile). Typing, a new focus or the user's own finger stops it at once.
+    let glideRaf = 0;
+    function stopGlide() { if (glideRaf) { cancelAnimationFrame(glideRaf); glideRaf = 0; } }
+    function glideScroll(sc, d) {
+      stopGlide();
+      const get = () => sc ? sc.scrollTop : window.scrollY, set = v => { if (sc) sc.scrollTop = v; else window.scrollTo(window.scrollX, v); };
+      const from = get(), t0 = performance.now(), dur = 180;
+      const step = now => { const k = Math.min(1, (now - t0) / dur); set(from + d * (1 - Math.pow(1 - k, 3))); glideRaf = k < 1 ? requestAnimationFrame(step) : 0; };
+      glideRaf = requestAnimationFrame(step);
+    }
+    document.addEventListener('touchstart', stopGlide, { passive: true, capture: true });
+    document.addEventListener('wheel', stopGlide, { passive: true, capture: true });
     // If iOS panned the visual viewport, undo that pan so the dialog's top stays stable instead of chasing offsetTop.
     function settleViewport() {
       if (!kbUp() || !(vv.offsetTop > 1 || vv.offsetLeft > 1)) return;
@@ -1219,32 +1298,45 @@
     }
     function savePad(el) {
       let pad = 8;
-      const actions = el.querySelector && el.querySelector('.dialog-actions');
-      if (actions && getComputedStyle(actions).position === 'sticky') pad = Math.ceil(actions.getBoundingClientRect().height) + 8;
+      let actions = null;
+      if (el.querySelectorAll) for (const a of el.querySelectorAll(BARS)) if (getComputedStyle(a).position === 'sticky') actions = a;
+      if (actions) pad = Math.ceil(actions.getBoundingClientRect().height) + 8;
       el.style.scrollPaddingBottom = pad + 'px';
       el.style.setProperty('--kb-save-pad', pad + 'px');
     }
     function fit() {
       settleViewport();
+      document.body.classList.toggle('kb-short', kbUp() && vv.height < 420); // a phone on its side / a tablet in landscape: little room above the keyboard
       const act = document.activeElement; const want = new Set();
       if (kbUp()) {
         const d = (act && act.closest && act.closest('dialog[open]')) || (dlg.open ? dlg : null);
         if (d) want.add(d);
         const ai = document.getElementById('aiSheet'); if (ai && !ai.hidden) want.add(ai);
+        // sign-in gate and first-run setup: full-screen cards that sit centred on the whole screen, half under the keyboard
+        const gate = document.querySelector('#authGate:not([hidden]), .onb'); if (gate) want.add(gate);
       }
       for (const el of [...fitted]) if (!want.has(el) || !el.isConnected) unfit(el);
       for (const el of want) {
+        if (!fitted.has(el)) { glide(cardOf(el), () => fitEl(el)); continue; }
+        fitEl(el);
+      }
+    }
+    function fitEl(el) {
+      {
         el.classList.add('kb-fit'); fitted.add(el);
         savePad(el);
-        if (el.tagName === 'DIALOG') { el.style.maxHeight = Math.max(240, Math.round(vv.height - 16)) + 'px'; el.style.marginTop = Math.round(vv.offsetTop + 8) + 'px'; el.style.marginBottom = 'auto'; }
+        if (el.tagName === 'DIALOG') { el.style.maxHeight = Math.max(96, Math.round(vv.height - 16)) + 'px'; el.style.marginTop = Math.round(vv.offsetTop + 8) + 'px'; el.style.marginBottom = 'auto'; }
         else { el.style.top = Math.round(vv.offsetTop) + 'px'; el.style.height = Math.round(vv.height) + 'px'; el.style.bottom = 'auto'; } // SI sheet = the visible area
       }
     }
+    let fresh = false; // first resize after a field got focus: glide to it (smooth) and reveal its button
     function tick(opt) {
       fit();
       const act = document.activeElement;
       if (isNote(act)) growNote(act, opt);
-      ensure(act);
+      const first = fresh && kbUp() && isText(act);
+      if (first) fresh = false;
+      ensure(act, first ? { smooth: true, reveal: true } : undefined);
     }
     let raf = 0;
     const later = (opt) => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; tick(opt); }); };
@@ -1253,7 +1345,8 @@
     document.addEventListener('focusin', e => {
       if (!isText(e.target)) return;
       if (isNote(e.target)) growNote(e.target, { instant: true });
-      ensure(e.target);
+      fresh = true;
+      ensure(e.target, kbUp() ? { reveal: true } : undefined);
       later({ instant: true });
       setTimeout(() => { const a = document.activeElement; if (isText(a) && caretHidden(a)) later({ instant: true }); }, 320);
     });
