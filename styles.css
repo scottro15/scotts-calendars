@@ -2631,21 +2631,22 @@ button.tc-item.tc-ev.sandy-booked .tc-when {
 }
 
 /* Day / week chips: keep the pill on the time line; let the title wrap onto more lines.
-   Squeezed or overlapping chips shrink the type a little and paint over neighbours rather than clip.
-   30-minute slots are only ~22px tall in FullCalendar, so grow the chip enough for time + title. */
+   A 30-minute slot is only ~22px tall. Do not force a taller min-height — stacked short
+   chips (e.g. 9:00–9:30 then 9:30–10:00 beside a longer event) would paint over each other
+   and clip the first title. Fit time + a wrapped title in the slot with smaller type;
+   drop the pill when the chip is tight (bar-only); grow on tap when still cramped. */
 .fc-timegrid-event.sandy-booked {
   padding-left: 5px;
   z-index: 6;
-  overflow: visible !important;
+  overflow: hidden;
   font-size: 11px;
   line-height: 1.2;
 }
 .fc-timegrid-event-short.sandy-booked,
 .fc-timegrid-event.sandy-booked.is-canceled {
-  font-size: 12px;
-  line-height: 1.25;
-  min-height: 52px;
-  overflow: visible !important;
+  font-size: 9px;
+  line-height: 1.15;
+  overflow: hidden;
 }
 .fc-timegrid-event.sandy-booked .fc-event-resizer {
   opacity: 0;
@@ -2690,12 +2691,17 @@ button.tc-item.tc-ev.sandy-booked .tc-when {
   width: auto;
   max-width: 100%;
   box-sizing: border-box;
-  overflow: visible;
+  overflow: hidden;
   white-space: normal;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  overflow-wrap: break-word;
+  word-break: normal;
   text-overflow: unset;
   flex: 0 1 auto;
+}
+.fc-timegrid-event-short.sandy-booked .fc-event-time,
+.fc-timegrid-event.sandy-booked.is-canceled .fc-event-time {
+  font-size: 8px;
+  gap: 0 2px;
 }
 
 .fc-list-event.sandy-booked .fc-list-event-title {
@@ -2758,7 +2764,73 @@ button.tc-item.tc-ev.is-canceled .sandy-booked-tag {
     letter-spacing: .04em;
   }
 }
-/* Time + pill still need ~120px; narrower chips stay bar-only. */
+/* Time + pill still need ~120px; narrower Week/Day columns stay bar-only with a one-line ellipsis
+   (wrapping in a 20–80px column became mid-word letter soup). */
 @container (max-width: 120px) {
   .sandy-booked-tag { display: none; }
+  .fc-timegrid-event.sandy-booked .fc-event-title,
+  .fc-timegrid-event.sandy-booked .fc-event-title.fc-sticky,
+  .fc-timegrid-event.sandy-booked .fc-event-time,
+  .fc-timegrid-event.sandy-booked .fc-event-time.fc-sticky {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+  }
+}
+/* Short overlapping chips are often ~130–150px: keep the bar, drop the pill so the title can wrap. */
+@container (max-width: 160px) {
+  .fc-timegrid-event-short.sandy-booked .sandy-booked-tag,
+  .fc-timegrid-event.sandy-booked.is-canceled .sandy-booked-tag {
+    display: none;
+  }
+}
+
+/* Stacked short chips: drop the pill (bar-only) so time + title fit the ~22px slot. */
+.fc-timegrid-event.sandy-booked.sandy-booked-compact .sandy-booked-tag { display: none; }
+
+/* Grow into an empty slot below (JS adds this only when the next chip would not be covered). */
+.fc-timegrid-event.sandy-booked.sandy-booked-grow {
+  min-height: 44px;
+  overflow: visible;
+  z-index: 7;
+  font-size: 11px;
+  line-height: 1.2;
+}
+.fc-timegrid-event.sandy-booked.sandy-booked-grow .fc-event-title,
+.fc-timegrid-event.sandy-booked.sandy-booked-grow .fc-event-title-container {
+  overflow: visible;
+}
+.fc-timegrid-event-harness:has(> .sandy-booked-grow),
+.fc-timegrid-event-harness:has(> .sandy-booked-expanded) {
+  z-index: 8;
+  overflow: visible;
+}
+
+/* First tap of a cramped stacked chip raises it so the full title can be read. */
+.fc-timegrid-event.sandy-booked.sandy-booked-expanded {
+  min-height: 56px;
+  overflow: visible !important;
+  z-index: 16;
+  font-size: 11px;
+  line-height: 1.25;
+  box-shadow: inset 3px 0 0 #111, 0 4px 14px rgba(0,0,0,.28);
+}
+html.dark .fc-timegrid-event.sandy-booked.sandy-booked-expanded {
+  box-shadow: inset 3px 0 0 #0a0a0a, 0 4px 14px rgba(0,0,0,.5);
+}
+.fc-timegrid-event.sandy-booked.sandy-booked-expanded .fc-event-title,
+.fc-timegrid-event.sandy-booked.sandy-booked-expanded .fc-event-title-container,
+.fc-timegrid-event.sandy-booked.sandy-booked-expanded .fc-event-time {
+  overflow: visible;
+  font-size: 11px;
+  white-space: normal !important;
+  text-overflow: unset !important;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.fc-timegrid-event.sandy-booked.sandy-booked-expanded .sandy-booked-tag {
+  display: inline-block !important;
+  font-size: 8px;
 }

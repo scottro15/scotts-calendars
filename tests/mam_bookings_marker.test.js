@@ -7,7 +7,7 @@ const { chromium } = require(process.env.PW || '/usr/local/lib/pnpm/5/.pnpm/play
 const fs = require('fs');
 const BASE = process.argv[2] || 'http://127.0.0.1:8787/';
 const SHOTS = process.argv[3] || '/workspace/cal-bookings/screenshots/mam-bookings';
-const CANON = '/workspace/cal-bookings/screenshots/mam-bookings';
+const CANON = process.env.CANON || SHOTS;
 fs.mkdirSync(SHOTS, { recursive: true });
 fs.mkdirSync(CANON, { recursive: true });
 let n = 0; const assert = (c, m) => { if (!c) throw new Error('FAIL: ' + m); n++; console.log('ok -', m); };
@@ -32,6 +32,8 @@ const VIEWS = [
 const SEED = `
   const S = window.__app.Store; await S.removeWhere(() => true);
   const ev = o => ({ id: crypto.randomUUID(), kind: 'event', allDay: false, recurrence: { freq: 'none' }, location: '', notes: '', calendar: 'mam', ...o });
+  await S.save(ev({ title: 'Skill Development · Riley', category: 'Skill Development', start: '2026-12-02T09:00', end: '2026-12-02T09:30', source: 'coach', externalId: 'mam:coach-riley', canceled: false }));
+  await S.save(ev({ title: 'Skill Development · Casey', category: 'Skill Development', start: '2026-12-02T09:30', end: '2026-12-02T10:00', source: 'calendly', externalId: 'mam:cal-casey', canceled: true }));
   await S.save(ev({ title: 'Mental Performance Meeting · Alexandra', category: 'Mental Performance Meeting', start: '2026-12-02T10:00', end: '2026-12-02T11:00', location: 'Zoom', source: 'calendly', externalId: 'mam:cal-alex', canceled: false }));
   await S.save(ev({ title: 'Skill Development · Jordan', category: 'Skill Development', start: '2026-12-02T14:00', end: '2026-12-02T14:30', source: 'coach', externalId: 'mam:coach-jordan', canceled: false }));
   await S.save(ev({ title: 'Mental Stability Community', category: 'Group meeting', start: '2026-12-03T18:00', end: '2026-12-03T19:00', location: 'Team Zoom', source: 'group', externalId: 'mam:grp-1', canceled: false }));
@@ -71,6 +73,48 @@ function clipInfo() {
         }
       }
       return hits;
+    };
+  })()`;
+}
+
+
+function wordCovered() {
+  return `(() => {
+    window.__wordCovered = (word) => {
+      const evs = [...document.querySelectorAll('#calendar .sandy-booked')];
+      const ev = evs.find(e => (e.innerText || '').includes(word));
+      if (!ev) return { present: false, visible: false };
+      const title = ev.querySelector('.fc-event-title, .fc-list-event-title a, .fc-list-event-title');
+      if (!title) return { present: false, visible: false };
+      const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+      let node, target = null, off = 0;
+      while ((node = walker.nextNode())) {
+        const i = node.nodeValue.indexOf(word);
+        if (i >= 0) { target = node; off = i; break; }
+      }
+      if (!target) return { present: true, visible: false, reason: 'no-text-node' };
+      const range = document.createRange();
+      range.setStart(target, off);
+      range.setEnd(target, Math.min(off + word.length, target.nodeValue.length));
+      const r = range.getBoundingClientRect();
+      if (r.width < 3 || r.height < 3) return { present: true, visible: false, reason: 'zero-box', w: r.width, h: r.height };
+      let p = title;
+      while (p && p !== document.documentElement) {
+        const cs = getComputedStyle(p);
+        const pr = p.getBoundingClientRect();
+        const ov = (cs.overflowY || '') + ' ' + (cs.overflow || '');
+        if (/hidden|clip/.test(ov) && (r.bottom > pr.bottom + 2.5 || r.top < pr.top - 2.5))
+          return { present: true, visible: false, reason: 'clip-y', cls: p.className };
+        p = p.parentElement;
+      }
+      const midX = (r.left + r.right) / 2, midY = (r.top + r.bottom) / 2;
+      const topEl = document.elementFromPoint(midX, midY);
+      if (topEl && !ev.contains(topEl) && !topEl.contains(ev) && !topEl.classList.contains('sandy-booked-tag')) {
+        const cover = topEl.closest('.fc-event, .fc-timegrid-event-harness');
+        if (cover && !ev.contains(cover) && cover !== ev)
+          return { present: true, visible: false, reason: 'covered-by-sibling' };
+      }
+      return { present: true, visible: true };
     };
   })()`;
 }
@@ -141,7 +185,8 @@ function clipInfo() {
               time: timeEl ? (timeEl.innerText || timeEl.textContent || '').replace(/\s+/g, ' ').trim() : '',
               bar,
               deco: cs.textDecorationLine || cs.textDecoration,
-              titleDeco: titleEl ? (getComputedStyle(titleEl).textDecorationLine || getComputedStyle(titleEl).textDecoration) : ''
+              titleDeco: titleEl ? (getComputedStyle(titleEl).textDecorationLine || getComputedStyle(titleEl).textDecoration) : '',
+              compact: el.classList.contains('sandy-booked-compact')
             };
           };
           return {
@@ -152,6 +197,8 @@ function clipInfo() {
             alex: pack(of('Alexandra')),
             jordan: pack(of('Jordan')),
             sam: pack(of('Sam')),
+            riley: pack(of('Riley')),
+            casey: pack(of('Casey')),
             group: pack(of('Mental Stability Community')),
             total: evs.length
           };
@@ -159,14 +206,15 @@ function clipInfo() {
 
         // month view may hide the Dec 3 group meeting if not in the same... Dec 2 is Wednesday, Dec 3 is in the same month and week. listWeek and timeGridWeek include Thursday. day view is only Dec 2 — group is tomorrow.
         const expectGroup = view.name !== 'day';
-        const expectBooked = expectGroup ? 4 : 3; // alex, jordan, sam, + group except day
+        const expectBooked = expectGroup ? 6 : 5; // riley, casey, alex, jordan, sam, + group except day
         assert(info.booked === expectBooked, `${dev.name} ${theme} ${view.name}: ${expectBooked} booked events (got ${info.booked})`);
-        assert(info.canceled === 1, `${dev.name} ${theme} ${view.name}: one canceled event marked`);
-        for (const key of ['alex', 'jordan', 'sam'].concat(expectGroup ? ['group'] : [])) {
+        assert(info.canceled === 2, `${dev.name} ${theme} ${view.name}: two canceled events marked`);
+        for (const key of ['riley', 'casey', 'alex', 'jordan', 'sam'].concat(expectGroup ? ['group'] : [])) {
           const ev = info[key];
           assert(ev, `${dev.name} ${theme} ${view.name}: found ${key}`);
           assert(ev.classes.includes('sandy-booked'), `${dev.name} ${theme} ${view.name}: ${key} has sandy-booked`);
-          const expectTag = view.name !== 'month' && ev.width >= 120;
+          const short = /fc-timegrid-event-short/.test(ev.classes) || /is-canceled/.test(ev.classes);
+          const expectTag = view.name !== 'month' && ev.width >= (short ? 161 : 120) && !ev.compact;
           if (expectTag) assert(ev.tag === 'BOOKED' && ev.tagVisible, `${dev.name} ${theme} ${view.name}: ${key} has a visible BOOKED tag (w=${ev.width})`);
           else assert(ev.tag === 'BOOKED' || ev.classes.includes('sandy-booked'), `${dev.name} ${theme} ${view.name}: ${key} stays marked by the left bar in a narrow week column (w=${ev.width})`);
           if (ev.tagVisible) {
@@ -184,9 +232,16 @@ function clipInfo() {
         if (view.name === 'day') {
           assert(/Mental Performance Meeting/.test(info.alex.text) && /Alexandra/.test(info.alex.text), `${dev.name} ${theme} day: overlapping Alexandra chip shows the full title (${info.alex.text})`);
           assert(/Free Initial Assessment/.test(info.sam.text) && /Sam/.test(info.sam.text), `${dev.name} ${theme} day: canceled 4 PM Sam chip shows the full title (${info.sam.text})`);
+          assert(/Skill Development/.test(info.riley.text) && /Riley/.test(info.riley.text), `${dev.name} ${theme} day: stacked 9 AM Riley chip shows the full title (${info.riley.text})`);
+          assert(/Skill Development/.test(info.casey.text) && /Casey/.test(info.casey.text), `${dev.name} ${theme} day: stacked canceled Casey chip shows the full title (${info.casey.text})`);
+          const covered = await p.evaluate(() => window.__wordCovered && ['Riley', 'Casey', 'Alexandra', 'Sam'].map(w => ({ w, ...window.__wordCovered(w) })));
+          for (const row of covered || []) {
+            assert(row.present && row.visible, `${dev.name} ${theme} day: ${row.w} is fully visible in its chip, not covered or clipped ${JSON.stringify(row)}`);
+          }
         }
 
         await p.evaluate(clipInfo());
+        await p.evaluate(wordCovered());
         const bookedClips = await p.evaluate(() => window.__clipBooked());
         // Month cells are ~46px: ellipsis + the left bar is the readable choice (wrapping became letter soup).
         // Phone week columns under 70px are bar-only; ellipsis there is fine. Day / List / Today, and wider Week chips, must not clip.
@@ -230,10 +285,12 @@ function clipInfo() {
         const rows = [...document.querySelectorAll('.tc-item.tc-ev')];
         const of = t => rows.find(r => (r.innerText || '').includes(t));
         const pack = el => el && { classes: el.className, text: (el.innerText || '').replace(/\s+/g, ' ').trim(), tag: (el.querySelector('.sandy-booked-tag') || {}).textContent || null };
-        return { alex: pack(of('Alexandra')), practice: pack(of('Basketball practice')), sam: pack(of('Sam')), jordan: pack(of('Jordan')), count: rows.length };
+        return { alex: pack(of('Alexandra')), practice: pack(of('Basketball practice')), sam: pack(of('Sam')), jordan: pack(of('Jordan')), riley: pack(of('Riley')), casey: pack(of('Casey')), count: rows.length };
       });
       assert(today.alex && today.alex.tag === 'BOOKED' && today.alex.classes.includes('sandy-booked'), `${dev.name} ${theme} Today: Alexandra is marked BOOKED`);
       assert(today.jordan && today.jordan.tag === 'BOOKED', `${dev.name} ${theme} Today: Jordan is marked BOOKED`);
+      assert(today.riley && today.riley.tag === 'BOOKED' && /Riley/.test(today.riley.text), `${dev.name} ${theme} Today: Riley is marked BOOKED with a full title`);
+      assert(today.casey && today.casey.tag === 'BOOKED' && today.casey.classes.includes('is-canceled') && /Casey/.test(today.casey.text), `${dev.name} ${theme} Today: canceled Casey stays, marked, with a full title`);
       assert(today.sam && today.sam.tag === 'BOOKED' && today.sam.classes.includes('is-canceled'), `${dev.name} ${theme} Today: canceled Sam stays, marked and canceled`);
       assert(today.practice && !today.practice.tag && !today.practice.classes.includes('sandy-booked'), `${dev.name} ${theme} Today: practice has no marker`);
       {

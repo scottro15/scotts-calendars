@@ -1,0 +1,1409 @@
+{
+  "summary": [
+    {
+      "file": "/workspace/cal-bookings/screenshots/mam-bookings/fix-titles/before/iphone-light-day.png",
+      "device": "iphone",
+      "theme": "light",
+      "view": "day",
+      "stats": [
+        {
+          "words": [
+            "Riley"
+          ],
+          "vis": {
+            "Riley": {
+              "present": true,
+              "visible": true,
+              "w": 22,
+              "h": 14
+            }
+          },
+          "w": 148,
+          "h": 52,
+          "title": "Skill Development · Riley",
+          "canceled": false,
+          "short": true,
+          "pill": true
+        },
+        {
+          "words": [
+            "Casey"
+          ],
+          "vis": {
+            "Casey": {
+              "present": true,
+              "visible": true,
+              "w": 28,
+              "h": 14
+            }
+          },
+          "w": 148,
+          "h": 52,
+          "title": "Skill Development · Casey",
+          "canceled": true,
+          "short": true,
+          "pill": true
+        },
+        {
+          "words": [
+            "Alexandra"
+          ],
+          "vis": {
+            "Alexandra": {
+              "present": true,
+              "visible": true,
+              "w": 52,
+              "h": 15
+            }
+          },
+          "w": 297,
+          "h": 44,
+          "title": "Mental Performance Meeting · Alexandra",
+          "canceled": false,
+          "short": false,
+          "pill": true
+        },
+        {
+          "words": [
+            "Jordan"
+          ],
+          "vis": {
+            "Jordan": {
+              "present": true,
+              "visible": true,
+              "w": 31,
+              "h": 14
+            }
+          },
+          "w": 297,
+          "h": 52,
+          "title": "Skill Development · Jordan",
+          "canceled": false,
+          "short": true,
+          "pill": true
+        },
+        {
+          "words": [
+            "Sam"
+          ],
+          "vis": {
+            "Sam": {
+              "present": true,
+              "visible": true,
+              "w": 21,
+              "h": 14
+            }
+          },
+          "w": 297,
+          "h": 52,
+          "title": "Free Initial Assessment · Sam",
+          "canceled": true,
+          "short": true,
+          "pill": true
+        }
+      ]
+    },
+    {
+      "file": "/workspace/cal-bookings/screenshots/mam-bookings/fix-titles/before/iphone-light-week.png",
+      "device": "iphone",
+      "theme": "light",
+      "view": "week",
+      "stats": [
+        {
+          "words": [
+            "Riley"
+          ],
+          "vis": {
+            "Riley": {
+              "present": true,
+              "visible": true,
+              "w": 6,
+              "h": 65
+            }
+          },
+          "w": 20,
+          "h": 52,
+          "title": "Skill Development · Riley",
+          "canceled": false,
+          "short": true,
+          "pill": false
+        },
+        {
+          "words": [
+            "Casey"
+          ],
+          "vis": {
+            "Casey": {
+              "present": true,
+              "visible": true,
+              "w": 6,
+              "h": 65
+            }
+          },
+          "w": 20,
+          "h": 52,
+          "title": "Skill Development · Casey",
+          "canceled": true,
+          "short": true,
+          "pill": false
+        },
+        {
+          "words": [
+            "Alexandra"
+          ],
+          "vis": {
+            "Alexandra": {
+              "present": true,
+              "visible": true,
+              "w": 12,
+              "h": 81
+            }
+          },
+          "w": 40,
+          "h": 44,
+          "title": "Mental Performance Meeting · Alexandra",
+          "canceled": false,
+          "short": false,
+          "pill": false
+        },
+        {
+          "words": [
+            "Jordan"
+          ],
+          "vis": {
+            "Jordan": {
+              "present": true,
+              "visible": true,
+              "w": 12,
+              "h": 40
+            }
+          },
+          "w": 40,
+          "h": 52,
+          "title": "Skill Development · Jordan",
+          "canceled": false,
+          "short": true,
+          "pill": false
+        },
+        {
+          "words": [
+            "Sam"
+          ],
+          "vis": {
+            "Sam": {
+              "present": true,
+              "visible": true,
+              "w": 11,
+              "h": 27
+            }
+          },
+          "w": 40,
+          "h": 52,
+          "title": "Free Initial Assessment · Sam",
+          "canceled": true,
+          "short": true,
+          "pill": false
+        }
+      ]
+    },
+    {
+      "file": "/workspace/cal-bookings/screenshots/mam-bookings/fix-titles/before/iphone-light-today.png",
+      "device": "iphone",
+      "theme": "light",
+      "view": "today",
+      "todayStats": [
+        {
+          "text": "9:00 AM–9:30 AM BOOKEDSkill Development · Riley",
+          "canceled": false
+        },
+        {
+          "text": "9:30 AM–10:00 AM BOOKEDSkill Development · Casey",
+          "canceled": true
+        },
+        {
+          "text": "11:00 AM–12:00 PM BOOKEDMental Performance Meeting · Alexandra",
+          "canceled": false
+        },
+        {
+          "text": "2:00 PM–2:30 PM BOOKEDSkill Development · Jordan",
+          "canceled": false
+        },
+        {
+          "text": "4:00 PM–4:30 PM BOOKEDFree Initial Assessment · Sam",
+          "canceled": true
+        }
+      ]
+    },
+    {
+      "file": "/workspace/cal-bookings/screenshots/mam-bookings/fix-titles/before/iphone-dark-day.png",
+      "device": "iphone",
+      "theme": "dark",
+      "view": "day",
+      "stats": [
+        {
+          "words": [
+            "Riley"
+          ],
+          "vis": {
+            "Riley": {
+              "present": true,
+              "visible": true,
+              "w": 22,
+              "h": 14
+            }
+          },
+          "w": 148,
+          "h": 52,
+          "title": "Skill Development · Riley",
+          "canceled": false,
+          "short": true,
+          "pill": true
+        },
+        {
+          "words": [
+            "Casey"
+          ],
+          "vis": {
+            "Casey": {
+              "present": true,
+              "visible": true,
+              "w": 28,
+              "h": 14
+            }
+          },
+          "w": 148,
+          "h": 52,
+          "title": "Skill Development · Casey",
+          "canceled": true,
+          "short": true,
+          "pill": true
+        },
+        {
+          "words": [
+            "Alexandra"
+          ],
+          "vis": {
+            "Alexandra": {
+              "present": true,
+              "visible": true,
+              "w": 52,
+              "h": 15
+            }
+          },
+          "w": 297,
+          "h": 44,
+          "title": "Mental Performance Meeting · Alexandra",
+          "canceled": false,
+          "short": false,
+          "pill": true
+        },
+        {
+          "words": [
+            "Jordan"
+          ],
+          "vis": {
+            "Jordan": {
+              "present": true,
+              "visible": true,
+              "w": 31,
+              "h": 14
+            }
+          },
+          "w": 297,
+          "h": 52,
+          "title": "Skill Development · Jordan",
+          "canceled": false,
+          "short": true,
+          "pill": true
+        },
+        {
+          "words": [
+            "Sam"
+          ],
+          "vis": {
+            "Sam": {
+              "present": true,
+              "visible": true,
+              "w": 21,
+              "h": 14
+            }
+          },
+          "w": 297,
+          "h": 52,
+          "title": "Free Initial Assessment · Sam",
+          "canceled": true,
+          "short": true,
+          "pill": true
+        }
+      ]
+    },
+    {
+      "file": "/workspace/cal-bookings/screenshots/mam-bookings/fix-titles/before/iphone-dark-week.png",
+      "device": "iphone",
+      "theme": "dark",
+      "view": "week",
+      "stats": [
+        {
+          "words": [
+            "Riley"
+          ],
+          "vis": {
+            "Riley": {
+              "present": true,
+              "visible": true,
+              "w": 6,
+              "h": 65
+            }
+          },
+          "w": 20,
+          "h": 52,
+          "title": "Skill Development · Riley",
+          "canceled": false,
+          "short": true,
+          "pill": false
+        },
+        {
+          "words": [
+            "Casey"
+          ],
+          "vis": {
+            "Casey": {
+              "present": true,
+              "visible": true,
+              "w": 6,
+              "h": 65
+            }
+          },
+          "w": 20,
+          "h": 52,
+          "title": "Skill Development · Casey",
+          "canceled": true,
+          "short": true,
+          "pill": false
+        },
+        {
+          "words": [
+            "Alexandra"
+          ],
+          "vis": {
+            "Alexandra": {
+              "present": true,
+              "visible": true,
+              "w": 12,
+              "h": 81
+            }
+          },
+          "w": 40,
+          "h": 44,
+          "title": "Mental Performance Meeting · Alexandra",
+          "canceled": false,
+          "short": false,
+          "pill": false
+        },
+        {
+          "words": [
+            "Jordan"
+          ],
+          "vis": {
+            "Jordan": {
+              "present": true,
+              "visible": true,
+              "w": 12,
+              "h": 40
+            }
+          },
+          "w": 40,
+          "h": 52,
+          "title": "Skill Development · Jordan",
+          "canceled": false,
+          "short": true,
+          "pill": false
+        },
+        {
+          "words": [
+            "Sam"
+          ],
+          "vis": {
+            "Sam": {
+              "present": true,
+              "visible": true,
+              "w": 11,
+              "h": 27
+            }
+          },
+          "w": 40,
+          "h": 52,
+          "title": "Free Initial Assessment · Sam",
+          "canceled": true,
+          "short": true,
+          "pill": false
+        }
+      ]
+    },
+    {
+      "file": "/workspace/cal-bookings/screenshots/mam-bookings/fix-titles/before/iphone-dark-today.png",
+      "device": "iphone",
+      "theme": "dark",
+      "view": "today",
+      "todayStats": [
+        {
+          "text": "9:00 AM–9:30 AM BOOKEDSkill Development · Riley",
+          "canceled": false
+        },
+        {
+          "text": "9:30 AM–10:00 AM BOOKEDSkill Development · Casey",
+          "canceled": true
+        },
+        {
+          "text": "11:00 AM–12:00 PM BOOKEDMental Performance Meeting · Alexandra",
+          "canceled": false
+        },
+        {
+          "text": "2:00 PM–2:30 PM BOOKEDSkill Development · Jordan",
+          "canceled": false
+        },
+        {
+          "text": "4:00 PM–4:30 PM BOOKEDFree Initial Assessment · Sam",
+          "canceled": true
+        }
+      ]
+    },
+    {
+      "file": "/workspace/cal-bookings/screenshots/mam-bookings/fix-titles/before/android-phone-light-day.png",
+      "device": "android-phone",
+      "theme": "light",
+      "view": "day",
+      "stats": [
+        {
+          "words": [
+            "Riley"
+          ],
+          "vis": {
+            "Riley": {
+              "present": true,
+              "visible": true,
+              "w": 22,
+              "h": 14
+            }
+          },
+          "w": 134,
+          "h": 52,
+          "title": "Skill Development · Riley",
+          "canceled": false,
+          "short": true,
+          "pill": true
+        },
+        {
+          "words": [
+            "Casey"
+          ],
+          "vis": {
+            "Casey": {
+              "present": true,
+              "visible": true,
+              "w": 28,
+              "h": 14
+            }
+          },
+          "w": 134,
+          "h": 52,
+          "title": "Skill Development · Casey",
+          "canceled": true,
+          "short": true,
+          "pill": true
+        },
+        {
+          "words": [
+            "Alexandra"
+          ],
+          "vis": {
+            "Alexandra": {
+              "present": true,
+              "visible": true,
+              "w": 52,
+              "h": 15
+            }
+          },
+          "w": 268,
+          "h": 44,
+          "title": "Mental Performance Meeting · Alexandra",
+          "canceled": false,
+          "short": false,
+          "pill": true
+        },
+        {
+          "words": [
+            "Jordan"
+          ],
+          "vis": {
+            "Jordan": {
+              "present": true,
+              "visible": true,
+              "w": 31,
+              "h": 14
+            }
+          },
+          "w": 268,
+          "h": 52,
+          "title": "Skill Development · Jordan",
+          "canceled": false,
+          "short": true,
+          "pill": true
+        },
+        {
+          "words": [
+            "Sam"
+          ],
+          "vis": {
+            "Sam": {
+              "present": true,
+              "visible": true,
+              "w": 21,
+              "h": 14
+            }
+          },
+          "w": 268,
+          "h": 52,
+          "title": "Free Initial Assessment · Sam",
+          "canceled": true,
+          "short": true,
+          "pill": true
+        }
+      ]
+    },
+    {
+      "file": "/workspace/cal-bookings/screenshots/mam-bookings/fix-titles/before/android-phone-light-week.png",
+      "device": "android-phone",
+      "theme": "light",
+      "view": "week",
+      "stats": [
+        {
+          "words": [
+            "Riley"
+          ],
+          "vis": {
+            "Riley": {
+              "present": true,
+              "visible": true,
+              "w": 6,
+              "h": 65
+            }
+          },
+          "w": 18,
+          "h": 52,
+          "title": "Skill Development · Riley",
+          "canceled": false,
+          "short": true,
+          "pill": false
+        },
+        {
+          "words": [
+            "Casey"
+          ],
+          "vis": {
+            "Casey": {
+              "present": true,
+              "visible": true,
+              "w": 6,
+              "h": 65
+            }
+          },
+          "w": 18,
+          "h": 52,
+          "title": "Skill Development · Casey",
+          "canceled": true,
+          "short": true,
+          "pill": false
+        },
+        {
+          "words": [
+            "Alexandra"
+          ],
+          "vis": {
+            "Alexandra": {
+              "present": true,
+              "visible": true,
+              "w": 7,
+              "h": 121
+            }
+          },
+          "w": 36,
+          "h": 44,
+          "title": "Mental Performance Meeting · Alexandra",
+          "canceled": false,
+          "short": false,
+          "pill": false
+        },
+        {
+          "words": [
+            "Jordan"
+          ],
+          "vis": {
+            "Jordan": {
+              "present": true,
+              "visible": true,
+              "w": 6,
+              "h": 78
+            }
+          },
+          "w": 36,
+          "h": 52,
+          "title": "Skill Development · Jordan",
+          "canceled": false,
+          "short": true,
+          "pill": false
+        },
+        {
+          "words": [
+            "Sam"
+          ],
+          "vis": {
+            "Sam": {
+              "present": true,
+              "visible": true,
+              "w": 10,
+              "h": 40
+            }
+          },
+          "w": 36,
+          "h": 52,
+          "title": "Free Initial Assessment · Sam",
+          "canceled": true,
+          "short": true,
+          "pill": false
+        }
+      ]
+    },
+    {
+      "file": "/workspace/cal-bookings/screenshots/mam-bookings/fix-titles/before/android-phone-light-today.png",
+      "device": "android-phone",
+      "theme": "light",
+      "view": "today",
+      "todayStats": [
+        {
+          "text": "9:00 AM–9:30 AM BOOKEDSkill Development · Riley",
+          "canceled": false
+        },
+        {
+          "text": "9:30 AM–10:00 AM BOOKEDSkill Development · Casey",
+          "canceled": true
+        },
+        {
+          "text": "11:00 AM–12:00 PM BOOKEDMental Performance Meeting · Alexandra",
+          "canceled": false
+        },
+        {
+          "text": "2:00 PM–2:30 PM BOOKEDSkill Development · Jordan",
+          "canceled": false
+        },
+        {
+          "text": "4:00 PM–4:30 PM BOOKEDFree Initial Assessment · Sam",
+          "canceled": true
+        }
+      ]
+    },
+    {
+      "file": "/workspace/cal-bookings/screenshots/mam-bookings/fix-titles/before/android-phone-dark-day.png",
+      "device": "android-phone",
+      "theme": "dark",
+      "view": "day",
+      "stats": [
+        {
+          "words": [
+            "Riley"
+          ],
+          "vis": {
+            "Riley": {
+              "present": true,
+              "visible": true,
+              "w": 22,
+              "h": 14
+            }
+          },
+          "w": 134,
+          "h": 52,
+          "title": "Skill Development · Riley",
+          "canceled": false,
+          "short": true,
+          "pill": true
+        },
+        {
+          "words": [
+            "Casey"
+          ],
+          "vis": {
+            "Casey": {
+              "present": true,
+              "visible": true,
+              "w": 28,
+              "h": 14
+            }
+          },
+          "w": 134,
+          "h": 52,
+          "title": "Skill Development · Casey",
+          "canceled": true,
+          "short": true,
+          "pill": true
+        },
+        {
+          "words": [
+            "Alexandra"
+          ],
+          "vis": {
+            "Alexandra": {
+              "present": true,
+              "visible": true,
+              "w": 52,
+              "h": 15
+            }
+          },
+          "w": 268,
+          "h": 44,
+          "title": "Mental Performance Meeting · Alexandra",
+          "canceled": false,
+          "short": false,
+          "pill": true
+        },
+        {
+          "words": [
+            "Jordan"
+          ],
+          "vis": {
+            "Jordan": {
+              "present": true,
+              "visible": true,
+              "w": 31,
+              "h": 14
+            }
+          },
+          "w": 268,
+          "h": 52,
+          "title": "Skill Development · Jordan",
+          "canceled": false,
+          "short": true,
+          "pill": true
+        },
+        {
+          "words": [
+            "Sam"
+          ],
+          "vis": {
+            "Sam": {
+              "present": true,
+              "visible": true,
+              "w": 21,
+              "h": 14
+            }
+          },
+          "w": 268,
+          "h": 52,
+          "title": "Free Initial Assessment · Sam",
+          "canceled": true,
+          "short": true,
+          "pill": true
+        }
+      ]
+    },
+    {
+      "file": "/workspace/cal-bookings/screenshots/mam-bookings/fix-titles/before/android-phone-dark-week.png",
+      "device": "android-phone",
+      "theme": "dark",
+      "view": "week",
+      "stats": [
+        {
+          "words": [
+            "Riley"
+          ],
+          "vis": {
+            "Riley": {
+              "present": true,
+              "visible": true,
+              "w": 6,
+              "h": 65
+            }
+          },
+          "w": 18,
+          "h": 52,
+          "title": "Skill Development · Riley",
+          "canceled": false,
+          "short": true,
+          "pill": false
+        },
+        {
+          "words": [
+            "Casey"
+          ],
+          "vis": {
+            "Casey": {
+              "present": true,
+              "visible": true,
+              "w": 6,
+              "h": 65
+            }
+          },
+          "w": 18,
+          "h": 52,
+          "title": "Skill Development · Casey",
+          "canceled": true,
+          "short": true,
+          "pill": false
+        },
+        {
+          "words": [
+            "Alexandra"
+          ],
+          "vis": {
+            "Alexandra": {
+              "present": true,
+              "visible": true,
+              "w": 7,
+              "h": 121
+            }
+          },
+          "w": 36,
+          "h": 44,
+          "title": "Mental Performance Meeting · Alexandra",
+          "canceled": false,
+          "short": false,
+          "pill": false
+        },
+        {
+          "words": [
+            "Jordan"
+          ],
+          "vis": {
+            "Jordan": {
+              "present": true,
+              "visible": true,
+              "w": 6,
+              "h": 78
+            }
+          },
+          "w": 36,
+          "h": 52,
+          "title": "Skill Development · Jordan",
+          "canceled": false,
+          "short": true,
+          "pill": false
+        },
+        {
+          "words": [
+            "Sam"
+          ],
+          "vis": {
+            "Sam": {
+              "present": true,
+              "visible": true,
+              "w": 10,
+              "h": 40
+            }
+          },
+          "w": 36,
+          "h": 52,
+          "title": "Free Initial Assessment · Sam",
+          "canceled": true,
+          "short": true,
+          "pill": false
+        }
+      ]
+    },
+    {
+      "file": "/workspace/cal-bookings/screenshots/mam-bookings/fix-titles/before/android-phone-dark-today.png",
+      "device": "android-phone",
+      "theme": "dark",
+      "view": "today",
+      "todayStats": [
+        {
+          "text": "9:00 AM–9:30 AM BOOKEDSkill Development · Riley",
+          "canceled": false
+        },
+        {
+          "text": "9:30 AM–10:00 AM BOOKEDSkill Development · Casey",
+          "canceled": true
+        },
+        {
+          "text": "11:00 AM–12:00 PM BOOKEDMental Performance Meeting · Alexandra",
+          "canceled": false
+        },
+        {
+          "text": "2:00 PM–2:30 PM BOOKEDSkill Development · Jordan",
+          "canceled": false
+        },
+        {
+          "text": "4:00 PM–4:30 PM BOOKEDFree Initial Assessment · Sam",
+          "canceled": true
+        }
+      ]
+    },
+    {
+      "file": "/workspace/cal-bookings/screenshots/mam-bookings/fix-titles/before/ipad-light-day.png",
+      "device": "ipad",
+      "theme": "light",
+      "view": "day",
+      "stats": [
+        {
+          "words": [
+            "Riley"
+          ],
+          "vis": {
+            "Riley": {
+              "present": true,
+              "visible": true,
+              "w": 22,
+              "h": 14
+            }
+          },
+          "w": 290,
+          "h": 52,
+          "title": "Skill Development · Riley",
+          "canceled": false,
+          "short": true,
+          "pill": true
+        },
+        {
+          "words": [
+            "Casey"
+          ],
+          "vis": {
+            "Casey": {
+              "present": true,
+              "visible": true,
+              "w": 28,
+              "h": 14
+            }
+          },
+          "w": 290,
+          "h": 52,
+          "title": "Skill Development · Casey",
+          "canceled": true,
+          "short": true,
+          "pill": true
+        },
+        {
+          "words": [
+            "Alexandra"
+          ],
+          "vis": {
+            "Alexandra": {
+              "present": true,
+              "visible": true,
+              "w": 52,
+              "h": 15
+            }
+          },
+          "w": 580,
+          "h": 44,
+          "title": "Mental Performance Meeting · Alexandra",
+          "canceled": false,
+          "short": false,
+          "pill": true
+        },
+        {
+          "words": [
+            "Jordan"
+          ],
+          "vis": {
+            "Jordan": {
+              "present": true,
+              "visible": true,
+              "w": 31,
+              "h": 14
+            }
+          },
+          "w": 580,
+          "h": 52,
+          "title": "Skill Development · Jordan",
+          "canceled": false,
+          "short": true,
+          "pill": true
+        },
+        {
+          "words": [
+            "Sam"
+          ],
+          "vis": {
+            "Sam": {
+              "present": true,
+              "visible": true,
+              "w": 21,
+              "h": 14
+            }
+          },
+          "w": 580,
+          "h": 52,
+          "title": "Free Initial Assessment · Sam",
+          "canceled": true,
+          "short": true,
+          "pill": true
+        }
+      ]
+    },
+    {
+      "file": "/workspace/cal-bookings/screenshots/mam-bookings/fix-titles/before/ipad-light-week.png",
+      "device": "ipad",
+      "theme": "light",
+      "view": "week",
+      "stats": [
+        {
+          "words": [
+            "Riley"
+          ],
+          "vis": {
+            "Riley": {
+              "present": true,
+              "visible": true,
+              "w": 12,
+              "h": 27
+            }
+          },
+          "w": 40,
+          "h": 52,
+          "title": "Skill Development · Riley",
+          "canceled": false,
+          "short": true,
+          "pill": false
+        },
+        {
+          "words": [
+            "Casey"
+          ],
+          "vis": {
+            "Casey": {
+              "present": true,
+              "visible": true,
+              "w": 12,
+              "h": 40
+            }
+          },
+          "w": 40,
+          "h": 52,
+          "title": "Skill Development · Casey",
+          "canceled": true,
+          "short": true,
+          "pill": false
+        },
+        {
+          "words": [
+            "Alexandra"
+          ],
+          "vis": {
+            "Alexandra": {
+              "present": true,
+              "visible": true,
+              "w": 52,
+              "h": 15
+            }
+          },
+          "w": 80,
+          "h": 44,
+          "title": "Mental Performance Meeting · Alexandra",
+          "canceled": false,
+          "short": false,
+          "pill": false
+        },
+        {
+          "words": [
+            "Jordan"
+          ],
+          "vis": {
+            "Jordan": {
+              "present": true,
+              "visible": true,
+              "w": 31,
+              "h": 14
+            }
+          },
+          "w": 80,
+          "h": 52,
+          "title": "Skill Development · Jordan",
+          "canceled": false,
+          "short": true,
+          "pill": false
+        },
+        {
+          "words": [
+            "Sam"
+          ],
+          "vis": {
+            "Sam": {
+              "present": true,
+              "visible": true,
+              "w": 21,
+              "h": 14
+            }
+          },
+          "w": 80,
+          "h": 52,
+          "title": "Free Initial Assessment · Sam",
+          "canceled": true,
+          "short": true,
+          "pill": false
+        }
+      ]
+    },
+    {
+      "file": "/workspace/cal-bookings/screenshots/mam-bookings/fix-titles/before/ipad-light-today.png",
+      "device": "ipad",
+      "theme": "light",
+      "view": "today",
+      "todayStats": [
+        {
+          "text": "9:00 AM–9:30 AM BOOKEDSkill Development · Riley",
+          "canceled": false
+        },
+        {
+          "text": "9:30 AM–10:00 AM BOOKEDSkill Development · Casey",
+          "canceled": true
+        },
+        {
+          "text": "11:00 AM–12:00 PM BOOKEDMental Performance Meeting · Alexandra",
+          "canceled": false
+        },
+        {
+          "text": "2:00 PM–2:30 PM BOOKEDSkill Development · Jordan",
+          "canceled": false
+        },
+        {
+          "text": "4:00 PM–4:30 PM BOOKEDFree Initial Assessment · Sam",
+          "canceled": true
+        }
+      ]
+    },
+    {
+      "file": "/workspace/cal-bookings/screenshots/mam-bookings/fix-titles/before/ipad-dark-day.png",
+      "device": "ipad",
+      "theme": "dark",
+      "view": "day",
+      "stats": [
+        {
+          "words": [
+            "Riley"
+          ],
+          "vis": {
+            "Riley": {
+              "present": true,
+              "visible": true,
+              "w": 22,
+              "h": 14
+            }
+          },
+          "w": 290,
+          "h": 52,
+          "title": "Skill Development · Riley",
+          "canceled": false,
+          "short": true,
+          "pill": true
+        },
+        {
+          "words": [
+            "Casey"
+          ],
+          "vis": {
+            "Casey": {
+              "present": true,
+              "visible": true,
+              "w": 28,
+              "h": 14
+            }
+          },
+          "w": 290,
+          "h": 52,
+          "title": "Skill Development · Casey",
+          "canceled": true,
+          "short": true,
+          "pill": true
+        },
+        {
+          "words": [
+            "Alexandra"
+          ],
+          "vis": {
+            "Alexandra": {
+              "present": true,
+              "visible": true,
+              "w": 52,
+              "h": 15
+            }
+          },
+          "w": 580,
+          "h": 44,
+          "title": "Mental Performance Meeting · Alexandra",
+          "canceled": false,
+          "short": false,
+          "pill": true
+        },
+        {
+          "words": [
+            "Jordan"
+          ],
+          "vis": {
+            "Jordan": {
+              "present": true,
+              "visible": true,
+              "w": 31,
+              "h": 14
+            }
+          },
+          "w": 580,
+          "h": 52,
+          "title": "Skill Development · Jordan",
+          "canceled": false,
+          "short": true,
+          "pill": true
+        },
+        {
+          "words": [
+            "Sam"
+          ],
+          "vis": {
+            "Sam": {
+              "present": true,
+              "visible": true,
+              "w": 21,
+              "h": 14
+            }
+          },
+          "w": 580,
+          "h": 52,
+          "title": "Free Initial Assessment · Sam",
+          "canceled": true,
+          "short": true,
+          "pill": true
+        }
+      ]
+    },
+    {
+      "file": "/workspace/cal-bookings/screenshots/mam-bookings/fix-titles/before/ipad-dark-week.png",
+      "device": "ipad",
+      "theme": "dark",
+      "view": "week",
+      "stats": [
+        {
+          "words": [
+            "Riley"
+          ],
+          "vis": {
+            "Riley": {
+              "present": true,
+              "visible": true,
+              "w": 12,
+              "h": 27
+            }
+          },
+          "w": 40,
+          "h": 52,
+          "title": "Skill Development · Riley",
+          "canceled": false,
+          "short": true,
+          "pill": false
+        },
+        {
+          "words": [
+            "Casey"
+          ],
+          "vis": {
+            "Casey": {
+              "present": true,
+              "visible": true,
+              "w": 12,
+              "h": 40
+            }
+          },
+          "w": 40,
+          "h": 52,
+          "title": "Skill Development · Casey",
+          "canceled": true,
+          "short": true,
+          "pill": false
+        },
+        {
+          "words": [
+            "Alexandra"
+          ],
+          "vis": {
+            "Alexandra": {
+              "present": true,
+              "visible": true,
+              "w": 52,
+              "h": 15
+            }
+          },
+          "w": 80,
+          "h": 44,
+          "title": "Mental Performance Meeting · Alexandra",
+          "canceled": false,
+          "short": false,
+          "pill": false
+        },
+        {
+          "words": [
+            "Jordan"
+          ],
+          "vis": {
+            "Jordan": {
+              "present": true,
+              "visible": true,
+              "w": 31,
+              "h": 14
+            }
+          },
+          "w": 80,
+          "h": 52,
+          "title": "Skill Development · Jordan",
+          "canceled": false,
+          "short": true,
+          "pill": false
+        },
+        {
+          "words": [
+            "Sam"
+          ],
+          "vis": {
+            "Sam": {
+              "present": true,
+              "visible": true,
+              "w": 21,
+              "h": 14
+            }
+          },
+          "w": 80,
+          "h": 52,
+          "title": "Free Initial Assessment · Sam",
+          "canceled": true,
+          "short": true,
+          "pill": false
+        }
+      ]
+    },
+    {
+      "file": "/workspace/cal-bookings/screenshots/mam-bookings/fix-titles/before/ipad-dark-today.png",
+      "device": "ipad",
+      "theme": "dark",
+      "view": "today",
+      "todayStats": [
+        {
+          "text": "9:00 AM–9:30 AM BOOKEDSkill Development · Riley",
+          "canceled": false
+        },
+        {
+          "text": "9:30 AM–10:00 AM BOOKEDSkill Development · Casey",
+          "canceled": true
+        },
+        {
+          "text": "11:00 AM–12:00 PM BOOKEDMental Performance Meeting · Alexandra",
+          "canceled": false
+        },
+        {
+          "text": "2:00 PM–2:30 PM BOOKEDSkill Development · Jordan",
+          "canceled": false
+        },
+        {
+          "text": "4:00 PM–4:30 PM BOOKEDFree Initial Assessment · Sam",
+          "canceled": true
+        }
+      ]
+    }
+  ],
+  "problems": []
+}

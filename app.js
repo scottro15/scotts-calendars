@@ -378,7 +378,7 @@
       try { ok(await buildFcEvents(info.start, info.end)); } catch (err) { console.error(err); fail(err); }
       if (window.SandySkel) SandySkel.ready('home'); // Home's first events (or an error) end the loading skeleton
     },
-    eventClick: info => { info.jsEvent.preventDefault(); openEditor(info.event.extendedProps.sourceId, info.event.extendedProps.occKey); },
+    eventClick: info => { info.jsEvent.preventDefault(); if (expandBookedChip(info.el)) return; openEditor(info.event.extendedProps.sourceId, info.event.extendedProps.occKey); },
     select: info => {
       const s = info.start;
       const monthish = info.view.type === 'dayGridMonth';
@@ -391,7 +391,7 @@
     },
     eventDrop: info => moveEvent(info), eventResize: info => moveEvent(info),
     datesSet: info => { try { if (!document.body.classList.contains('tab-today')) localStorage.setItem(VIEW_KEY, info.view.type); } catch (_) {} syncStickyOffsets(); markTitle(); if (briefReady) renderBriefing(); listDatesSet(info.view); },
-    eventsSet: () => scheduleListDecorate(),
+    eventsSet: () => { scheduleListDecorate(); document.querySelectorAll('#calendar .fc-timegrid-event.sandy-booked').forEach(scheduleFitBooked); },
     eventDidMount: info => {
       const p = info.event.extendedProps;
       const bits = [CAL[p.calendar]?.short, p.category, p.location, p.exception ? 'Changed occurrence' : '', p.example ? 'Example' : ''].filter(Boolean);
@@ -1518,12 +1518,67 @@
     const time = el.querySelector('.fc-event-time');
     if (time && (el.classList.contains('fc-timegrid-event') || el.classList.contains('fc-daygrid-event'))) {
       time.append(' ', tag);
-      return;
+    } else {
+      const title = el.querySelector('.fc-list-event-title a, .fc-list-event-title, .fc-event-title');
+      if (title) title.insertBefore(tag, title.firstChild);
+      else el.prepend(tag);
     }
-    const title = el.querySelector('.fc-list-event-title a, .fc-list-event-title, .fc-event-title');
-    if (title) title.insertBefore(tag, title.firstChild);
-    else el.prepend(tag);
+    scheduleFitBooked(el);
   }
+  function bookedHarness(el) { return el && (el.closest('.fc-timegrid-event-harness') || el); }
+  function bookedBlockedByNext(el) {
+    const harness = bookedHarness(el);
+    if (!harness) return false;
+    const r = harness.getBoundingClientRect();
+    const col = harness.parentElement;
+    if (!col) return false;
+    for (const other of col.children) {
+      if (other === harness) continue;
+      const o = other.getBoundingClientRect();
+      if (o.height < 2 || o.width < 2) continue;
+      if (Math.abs(o.left - r.left) > 12) continue;
+      if (o.top > r.top + 4 && o.top < r.bottom + 36) return true;
+    }
+    return false;
+  }
+  function fitBookedChip(el) {
+    if (!el || !el.classList.contains('sandy-booked') || !el.classList.contains('fc-timegrid-event')) return;
+    if (el.classList.contains('sandy-booked-expanded')) return;
+    el.classList.remove('sandy-booked-cramped', 'sandy-booked-grow', 'sandy-booked-compact');
+    const short = el.classList.contains('fc-timegrid-event-short') || el.classList.contains('is-canceled');
+    if (!short) return;
+    const blocked = bookedBlockedByNext(el);
+    const title = el.querySelector('.fc-event-title');
+    const harness = bookedHarness(el);
+    const tr = title && title.getBoundingClientRect();
+    const hr = harness && harness.getBoundingClientRect();
+    const overflow = !!(title && (title.scrollHeight > title.clientHeight + 0.5 || (tr && hr && tr.bottom > hr.bottom + 0.5)));
+    if (blocked) {
+      el.classList.add('sandy-booked-compact');
+      if (overflow) el.classList.add('sandy-booked-cramped');
+    } else el.classList.add('sandy-booked-grow');
+  }
+  function scheduleFitBooked(el) {
+    const run = () => fitBookedChip(el);
+    requestAnimationFrame(() => requestAnimationFrame(run));
+  }
+  function collapseBooked() {
+    document.querySelectorAll('.sandy-booked-expanded').forEach(el => {
+      el.classList.remove('sandy-booked-expanded');
+      fitBookedChip(el);
+    });
+  }
+  function expandBookedChip(el) {
+    if (!el || !el.classList.contains('sandy-booked-cramped') || el.classList.contains('sandy-booked-expanded')) return false;
+    collapseBooked();
+    el.classList.add('sandy-booked-expanded');
+    return true;
+  }
+  document.addEventListener('pointerdown', ev => {
+    if (!document.querySelector('.sandy-booked-expanded')) return;
+    if (ev.target && ev.target.closest && ev.target.closest('.sandy-booked-expanded')) return;
+    collapseBooked();
+  }, true);
   function isBooked(ev) { return ev && !ev.example && (ev.source === 'calendly' || ev.source === 'coach' || ev.source === 'group'); }
   function isClientKey(ev) { return ev.calendar === 'msc' && CLIENT_KEY_CATS.has(String(ev.category || '').toLowerCase().replace(/[^a-z]/g, '')); }
 
