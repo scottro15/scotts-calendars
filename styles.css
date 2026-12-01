@@ -2533,3 +2533,232 @@ textarea, input:not([type=checkbox]):not([type=radio]):not([type=color]):not([ty
 html.lay-tablet body.kb-short.tab-todo .qs-pane-head { display: none; }
 html.lay-tablet body.kb-short.tab-todo .qs-sheet { top: 0; }
 html.lay-tablet body.kb-short.tab-todo .qs-editing .qs-foot { top: auto; }
+
+/* ---------- Coach Studio bookings: thin dark left bar + small inline BOOKED pill (option C).
+   Title and time must stay clearly readable — wrap or slightly shrink, never clip.
+   Phone week columns are too narrow for the word, so those stay bar-only. Practices are not marked. */
+.fc-event.sandy-booked,
+.fc-list-event.sandy-booked,
+button.tc-item.tc-ev.sandy-booked {
+  box-shadow: inset 3px 0 0 #111;
+  overflow: visible;
+}
+html.dark .fc-event.sandy-booked,
+html.dark .fc-list-event.sandy-booked,
+html.dark button.tc-item.tc-ev.sandy-booked {
+  box-shadow: inset 3px 0 0 #0a0a0a;
+}
+.fc-list-event.sandy-booked > td:first-child {
+  box-shadow: inset 3px 0 0 #111;
+}
+html.dark .fc-list-event.sandy-booked > td:first-child {
+  box-shadow: inset 3px 0 0 #0a0a0a;
+}
+
+.sandy-booked-tag {
+  display: inline-block;
+  flex: none;
+  margin: 0 0 0 5px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: #111;
+  color: #fff;
+  font: 800 8px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: .06em;
+  vertical-align: .12em;
+  white-space: nowrap;
+  position: relative;
+  z-index: 1;
+}
+.fc-list-event .sandy-booked-tag,
+.tc-title .sandy-booked-tag {
+  margin: 0 6px 0 0;
+  padding: 1px 5px;
+  font-size: 9px;
+  vertical-align: middle;
+}
+html.dark .sandy-booked-tag {
+  background: #0a0a0a;
+  color: #fff;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.4);
+}
+
+/* Title and time wrap next to the bar and pill — no ellipsis, no hidden overflow. */
+.fc-event.sandy-booked .fc-event-main,
+.fc-event.sandy-booked .fc-event-main-frame,
+.fc-event.sandy-booked .fc-event-title-container,
+.fc-event.sandy-booked .fc-event-title,
+.fc-event.sandy-booked .fc-event-time,
+.fc-timegrid-event.sandy-booked .fc-event-title-container,
+.fc-timegrid-event.sandy-booked .fc-event-title,
+.fc-timegrid-event-short.sandy-booked .fc-event-title,
+.fc-list-event.sandy-booked .fc-list-event-title,
+.fc-list-event.sandy-booked .fc-list-event-title a,
+.fc-list-event.sandy-booked .fc-list-event-time,
+button.tc-item.tc-ev.sandy-booked .tc-title,
+button.tc-item.tc-ev.sandy-booked .tc-when {
+  overflow: visible;
+  text-overflow: unset;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+}
+
+.fc-daygrid-event.sandy-booked,
+.fc-daygrid-block-event.sandy-booked,
+.fc-daygrid-dot-event.sandy-booked {
+  height: auto;
+  align-items: flex-start;
+  padding-left: 5px;
+  max-width: 100%;
+  overflow: visible;
+  flex-wrap: wrap;
+}
+.fc-daygrid-event.sandy-booked .fc-event-title,
+.fc-daygrid-event.sandy-booked .fc-event-time,
+.fc-daygrid-event.sandy-booked .fc-event-title.fc-sticky,
+.fc-daygrid-event.sandy-booked .fc-event-time.fc-sticky {
+  position: static;
+  left: auto;
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+
+/* Day / week chips: keep the pill on the time line; let the title wrap onto more lines.
+   Squeezed or overlapping chips shrink the type a little and paint over neighbours rather than clip.
+   30-minute slots are only ~22px tall in FullCalendar, so grow the chip enough for time + title. */
+.fc-timegrid-event.sandy-booked {
+  padding-left: 5px;
+  z-index: 6;
+  overflow: visible !important;
+  font-size: 11px;
+  line-height: 1.2;
+}
+.fc-timegrid-event-short.sandy-booked,
+.fc-timegrid-event.sandy-booked.is-canceled {
+  font-size: 12px;
+  line-height: 1.25;
+  min-height: 52px;
+  overflow: visible !important;
+}
+.fc-timegrid-event.sandy-booked .fc-event-resizer {
+  opacity: 0;
+}
+/* FullCalendar short events append " - " after the time so the title can sit on the same row. Our title wraps below, so drop that hyphen (it was showing after BOOKED). */
+.fc-timegrid-event-short.sandy-booked .fc-event-time::after {
+  content: none;
+}
+.fc-timegrid-event.sandy-booked .fc-event-main,
+.fc-timegrid-event.sandy-booked .fc-event-main-frame {
+  overflow: visible;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+.fc-timegrid-event.sandy-booked .fc-event-time,
+.fc-timegrid-event.sandy-booked .fc-event-time.fc-sticky {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0 4px;
+  position: static;
+  left: auto;
+  right: auto;
+  width: auto;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.fc-timegrid-event.sandy-booked .fc-event-title-container,
+.fc-timegrid-event.sandy-booked .fc-event-title,
+.fc-timegrid-event.sandy-booked .fc-event-title.fc-sticky {
+  position: static;
+  left: auto;
+  right: auto;
+  width: auto;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-overflow: unset;
+  flex: 0 1 auto;
+}
+
+.fc-list-event.sandy-booked .fc-list-event-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 0;
+}
+button.tc-item.tc-ev.sandy-booked {
+  padding-left: 12px;
+}
+button.tc-item.tc-ev.sandy-booked .tc-title {
+  display: inline;
+}
+
+/* Canceled bookings stay on the calendar, clearly crossed out, still readable.
+   Do not strike the time row in Day/Week — the BOOKED pill lives in that row. */
+.fc-event.is-canceled .fc-event-title,
+.fc-list-event.is-canceled .fc-list-event-title,
+.fc-list-event.is-canceled .fc-list-event-title a,
+.fc-list-event.is-canceled .fc-list-event-time,
+button.tc-item.tc-ev.is-canceled .tc-title,
+button.tc-item.tc-ev.is-canceled .tc-when {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  opacity: .92;
+}
+.fc-list-event.is-canceled .fc-list-event-time,
+button.tc-item.tc-ev.is-canceled .tc-when {
+  text-decoration: line-through;
+}
+.fc-event.is-canceled .sandy-booked-tag,
+.fc-list-event.is-canceled .sandy-booked-tag,
+button.tc-item.tc-ev.is-canceled .sandy-booked-tag {
+  text-decoration: none;
+  opacity: 1;
+}
+
+/* Phone week (and any chip too narrow for the word): keep only the thin left bar. */
+@media (max-width: 700px) {
+  .fc-timeGridWeek-view .fc-timegrid-event.sandy-booked .sandy-booked-tag {
+    display: none;
+  }
+}
+/* Month cells are only ~46–90px wide. A pill next to the time overflows the chip, so Month stays bar-only. */
+.fc-dayGridMonth-view .fc-daygrid-event.sandy-booked .sandy-booked-tag {
+  display: none;
+}
+.fc-event.sandy-booked { container-type: inline-size; }
+/* Mid-width Day/Week chips: shrink the time + pill so both stay on the line. */
+@container (max-width: 160px) {
+  .fc-timegrid-event.sandy-booked .fc-event-time {
+    font-size: 9px;
+    gap: 0 2px;
+  }
+  .fc-timegrid-event.sandy-booked .sandy-booked-tag {
+    margin-left: 2px;
+    padding: 0 3px;
+    font-size: 7px;
+    letter-spacing: .04em;
+  }
+}
+/* Time + pill still need ~120px; narrower chips stay bar-only. */
+@container (max-width: 120px) {
+  .sandy-booked-tag { display: none; }
+}

@@ -208,7 +208,8 @@
     const dot = ev => `<span class="dot" style="background:${esc((a.cal(ev.calendar) || {}).color || '#666')}"></span>`;
     const when = x => x.ev.allDay ? 'All day' : `${t12(x.o.start)}–${t12(x.o.end || x.o.start)}`;
     const calColor = ev => esc((a.cal(ev.calendar) || {}).color || '#9ca3af');
-    const row = (x, extra = '') => `<li><button type="button" class="tc-item tc-ev${x.ev.kind === 'task' ? ' is-task' : ''}${a.isDone(x.ev, x.o.key) ? ' is-done' : ''}" style="--cal:${calColor(x.ev)}" data-id="${esc(x.ev.id)}" data-key="${esc(x.o.key)}"><span class="tc-when">${esc(when(x))}</span><span class="tc-title${a.isClientKey(x.ev) ? ' client-key' : ''}">${x.ev.kind === 'task' ? (a.isDone(x.ev, x.o.key) ? '☑︎ ' : '☐ ') : ''}${esc(x.ev.title)}</span>${extra}</button></li>`;
+    const row = (x, extra = '') => { const booked = x.ev && (x.ev.source === 'calendly' || x.ev.source === 'coach' || x.ev.source === 'group');
+      return `<li><button type="button" class="tc-item tc-ev${x.ev.kind === 'task' ? ' is-task' : ''}${a.isDone(x.ev, x.o.key) ? ' is-done' : ''}${booked ? ' sandy-booked' : ''}${x.ev.canceled ? ' is-canceled' : ''}" style="--cal:${calColor(x.ev)}" data-id="${esc(x.ev.id)}" data-key="${esc(x.o.key)}"><span class="tc-when">${esc(when(x))}</span><span class="tc-title${a.isClientKey(x.ev) ? ' client-key' : ''}">${booked ? '<span class="sandy-booked-tag">BOOKED</span>' : ''}${x.ev.kind === 'task' ? (a.isDone(x.ev, x.o.key) ? '☑︎ ' : '☐ ') : ''}${esc(x.ev.title)}</span>${extra}</button></li>`; };
     const mins = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} hr${m >= 120 ? 's' : ''}${m % 60 ? ` ${m % 60} min` : ''}`;
     let h = '';
     const nTasks = d.items.filter(x => x.ev.kind === 'task').length, nEv = d.items.length - nTasks;

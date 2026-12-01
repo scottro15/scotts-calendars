@@ -1,0 +1,156 @@
+{
+ "label": "mam-bookings-rc",
+ "base": "http://127.0.0.1:8787/",
+ "runs": 3,
+ "rows": [
+  {
+   "key": "phone today cold",
+   "content": 2610,
+   "fcp": 964,
+   "skel": 191,
+   "load": 2651,
+   "js": 319077,
+   "req": 22,
+   "base": 3465,
+   "baseFcp": 2420,
+   "notes": [
+    "FAIL (a) phone cold 2610 ms > 2500"
+   ]
+  },
+  {
+   "key": "phone today warm",
+   "content": 662,
+   "fcp": 232,
+   "skel": 197,
+   "load": 346,
+   "js": 0,
+   "req": 22,
+   "base": 722,
+   "baseFcp": 240,
+   "notes": []
+  },
+  {
+   "key": "phone today sw",
+   "content": 763,
+   "fcp": 260,
+   "skel": 209,
+   "load": 369,
+   "js": 0,
+   "req": 22,
+   "base": 827,
+   "baseFcp": 280,
+   "notes": []
+  },
+  {
+   "key": "phone home cold",
+   "content": 2351,
+   "fcp": 964,
+   "skel": 193,
+   "load": 2508,
+   "js": 319077,
+   "req": 22,
+   "base": 3283,
+   "baseFcp": 2404,
+   "notes": []
+  },
+  {
+   "key": "phone home warm",
+   "content": 565,
+   "fcp": 236,
+   "skel": 196,
+   "load": 349,
+   "js": 0,
+   "req": 22,
+   "base": 613,
+   "baseFcp": 236,
+   "notes": []
+  },
+  {
+   "key": "phone home sw",
+   "content": 612,
+   "fcp": 284,
+   "skel": 207,
+   "load": 366,
+   "js": 0,
+   "req": 22,
+   "base": 697,
+   "baseFcp": 296,
+   "notes": []
+  },
+  {
+   "key": "ipad today cold",
+   "content": 2890,
+   "fcp": 1016,
+   "skel": 195,
+   "load": 2909,
+   "js": 319077,
+   "req": 22,
+   "base": 3664,
+   "baseFcp": 2396,
+   "notes": []
+  },
+  {
+   "key": "ipad today warm",
+   "content": 802,
+   "fcp": 240,
+   "skel": 196,
+   "load": 365,
+   "js": 0,
+   "req": 22,
+   "base": 794,
+   "baseFcp": 228,
+   "notes": []
+  },
+  {
+   "key": "ipad today sw",
+   "content": 851,
+   "fcp": 268,
+   "skel": 203,
+   "load": 404,
+   "js": 0,
+   "req": 22,
+   "base": 867,
+   "baseFcp": 276,
+   "notes": []
+  },
+  {
+   "key": "ipad home cold",
+   "content": 2563,
+   "fcp": 1016,
+   "skel": 196,
+   "load": 2724,
+   "js": 319077,
+   "req": 22,
+   "base": 3371,
+   "baseFcp": 2408,
+   "notes": []
+  },
+  {
+   "key": "ipad home warm",
+   "content": 837,
+   "fcp": 272,
+   "skel": 214,
+   "load": 396,
+   "js": 0,
+   "req": 22,
+   "base": 772,
+   "baseFcp": 244,
+   "notes": []
+  },
+  {
+   "key": "ipad home sw",
+   "content": 873,
+   "fcp": 276,
+   "skel": 222,
+   "load": 399,
+   "js": 0,
+   "req": 22,
+   "base": 805,
+   "baseFcp": 272,
+   "notes": []
+  }
+ ],
+ "flags": [
+  "phone today cold: FAIL (a) phone cold 2610 ms > 2500"
+ ]
+}

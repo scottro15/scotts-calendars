@@ -1,0 +1,20 @@
+-- Schedule the Coach Studio poller. Apply only at release, after the function is deployed
+-- and SANDY_SYNC_SECRET / a cron secret are stored in Vault. This file is not applied in the RC.
+--
+-- 1) Store the cron secret in Vault (Dashboard or vault.create_secret). Do not put the value in this file.
+-- 2) Reuse or add sandy_check_cron_secret if it already exists from send-reminders.
+-- 3) Then schedule:
+
+-- select cron.unschedule('sync-mam-bookings') where exists (select 1 from cron.job where jobname = 'sync-mam-bookings');
+-- select cron.schedule(
+--   'sync-mam-bookings',
+--   '*/15 * * * *',
+--   $$select net.http_post(
+--       url := 'https://dnsihqpdjflswbpahzvl.supabase.co/functions/v1/sync-mam-bookings',
+--       headers := jsonb_build_object(
+--         'Content-Type', 'application/json',
+--         'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'cron_secret' limit 1)
+--       ),
+--       body := '{}'::jsonb
+--     );$$
+-- );

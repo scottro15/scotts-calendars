@@ -421,6 +421,7 @@
         info.el.dataset.start = e.start ? `${ymd(e.start)}T${hm(e.start)}` : '';
         info.el.dataset.end = e.end ? `${ymd(e.end)}T${hm(e.end)}` : info.el.dataset.start;
       }
+      markBooked(info.el, p);
       scheduleListDecorate();
     },
   });
@@ -441,7 +442,8 @@
     eventTimeFormat: fcEventFmt(), slotLabelFormat: fcSlotFmt(),
     events: async (info, ok, fail) => { try { ok(await buildFcEvents(info.start, info.end)); } catch (err) { fail(err); } },
     eventDidMount: info => { const cc = CAL[info.event.extendedProps.calendar]?.color; if (cc) { info.el.style.setProperty('--cal', cc); info.el.classList.add('sandy-tint'); }
-      if (info.event.extendedProps.game && window.SandyGames) SandyGames.decorate(info.el, info.event.extendedProps.game, info.view.type); },
+      if (info.event.extendedProps.game && window.SandyGames) SandyGames.decorate(info.el, info.event.extendedProps.game, info.view.type);
+      markBooked(info.el, info.event.extendedProps); },
   };
   const ghosts = {};
   window.addEventListener('sandy:timeformat', () => {
@@ -716,8 +718,8 @@
           allDay: !!ev.allDay,
           backgroundColor: c.color, borderColor: c.color, textColor: '#fff',
           editable: true, // dragging one occurrence of a series detaches just that occurrence
-          classNames: [ev.example ? 'is-example' : '', done ? 'task-done' : '', ev.seriesId ? 'is-exception' : '', hasNote(ev, o.key) ? 'has-day-note' : '', ev.kind === 'task' && ev.allDay ? 'sandy-todo-glow' : '', isClientKey(ev) ? 'sandy-client-key' : '', game ? 'sandy-game' : '', 'sandy-block'].filter(Boolean),
-          extendedProps: { kind: ev.kind, dayNote: hasNote(ev, o.key), notionUrl: notionOf(ev, o.key), sourceId: ev.id, occKey: o.key, calendar: ev.calendar, category: ev.category, location: ev.location, example: ev.example, exception: !!ev.seriesId, game },
+          classNames: [ev.example ? 'is-example' : '', done ? 'task-done' : '', ev.seriesId ? 'is-exception' : '', hasNote(ev, o.key) ? 'has-day-note' : '', ev.kind === 'task' && ev.allDay ? 'sandy-todo-glow' : '', isClientKey(ev) ? 'sandy-client-key' : '', game ? 'sandy-game' : '', isBooked(ev) ? 'sandy-booked' : '', ev.canceled ? 'is-canceled' : '', 'sandy-block'].filter(Boolean),
+          extendedProps: { kind: ev.kind, dayNote: hasNote(ev, o.key), notionUrl: notionOf(ev, o.key), sourceId: ev.id, occKey: o.key, calendar: ev.calendar, category: ev.category, location: ev.location, example: ev.example, exception: !!ev.seriesId, game, booked: isBooked(ev), canceled: !!ev.canceled, bookingSource: ev.source },
         });
       }
     }
@@ -732,7 +734,7 @@
     const ex = {
       kind: series.kind, calendar: series.calendar, category: series.category, title: series.title,
       allDay: series.allDay, location: series.location || '', notes: series.notes || '', example: series.example,
-      reminders: series.reminders || [], ...(series.kind === 'task' ? { todoCategoryId: series.todoCategoryId || null, priority: series.priority || null } : {}), // a moved occurrence keeps its reminders
+      reminders: series.reminders || [], source: series.source, externalId: series.externalId, canceled: series.canceled, ...(series.kind === 'task' ? { todoCategoryId: series.todoCategoryId || null, priority: series.priority || null } : {}), // a moved occurrence keeps its reminders
       start: series.allDay ? ymd(occStart) : `${ymd(occStart)}T${hm(occStart)}`,
       end: series.allDay ? ymd(occEnd) : `${ymd(occEnd)}T${hm(occEnd)}`,
       recurrence: { freq: 'none' }, seriesId: series.id, originalDate: occKey,
@@ -1507,6 +1509,22 @@
 
   // MSC client sessions / reach-outs / check-ins: bold + underlined titles in List and Day view
   const CLIENT_KEY_CATS = new Set(['clientsession', 'clientreachout', 'clientcheckin']);
+      function markBooked(el, props) {
+    if (!props || !props.booked || !el || el.querySelector('.sandy-booked-tag')) return;
+    const tag = document.createElement('span');
+    tag.className = 'sandy-booked-tag';
+    tag.textContent = 'BOOKED';
+    // Day/Week/Month: a small pill beside the time, same idea as List. List/Today keep it in the title.
+    const time = el.querySelector('.fc-event-time');
+    if (time && (el.classList.contains('fc-timegrid-event') || el.classList.contains('fc-daygrid-event'))) {
+      time.append(' ', tag);
+      return;
+    }
+    const title = el.querySelector('.fc-list-event-title a, .fc-list-event-title, .fc-event-title');
+    if (title) title.insertBefore(tag, title.firstChild);
+    else el.prepend(tag);
+  }
+  function isBooked(ev) { return ev && !ev.example && (ev.source === 'calendly' || ev.source === 'coach' || ev.source === 'group'); }
   function isClientKey(ev) { return ev.calendar === 'msc' && CLIENT_KEY_CATS.has(String(ev.category || '').toLowerCase().replace(/[^a-z]/g, '')); }
 
   async function openEditor(id, occKey, prefill = {}) {

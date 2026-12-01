@@ -1264,3 +1264,22 @@ revoke all on function public.mark_my_feedback_replies_read() from public, anon;
 grant execute on function public.mark_my_feedback_replies_read() to authenticated;
 
 
+
+
+-- ---------- 2026-11-29 mam bookings (see migration-2026-11-29-mam-bookings.sql)
+alter table public.events add column if not exists external_id text;
+alter table public.events add column if not exists canceled boolean not null default false;
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'events_external_id_len' and conrelid = 'public.events'::regclass
+  ) then
+    alter table public.events add constraint events_external_id_len
+      check (external_id is null or (length(external_id) between 1 and 200));
+  end if;
+end $$;
+create unique index if not exists events_owner_external_uidx
+  on public.events (owner_id, external_id) where external_id is not null;
+create index if not exists events_external_idx
+  on public.events (external_id) where external_id is not null;
