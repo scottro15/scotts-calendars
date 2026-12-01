@@ -1,7 +1,9 @@
 // SANDY: poll Coach Studio bookings into the Minds Above Matters calendar.
-// Called every 15 minutes by pg_cron after release (see migration + README).
+// Called instantly by the MAM Worker after a booking write, and every 15 minutes by
+// pg_cron as a backup (see migration + README).
 // Secrets (function secrets only): SANDY_SYNC_SECRET, MAM_BOOKINGS_URL (optional),
 // CRON_SECRET (optional, same idea as send-reminders). Never log secret values.
+// Auth: x-cron-secret (CRON_SECRET) or Authorization: Bearer SANDY_SYNC_SECRET.
 // SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are injected by Supabase.
 import { applyMamBookings, EXT_PREFIX } from './sync.mjs';
 
@@ -13,11 +15,23 @@ export function safeEq(a, b) {
   return n === 0;
 }
 
+function bearerToken(req) {
+  const h = req.headers.get('authorization') || req.headers.get('Authorization') || '';
+  const m = /^Bearer\s+(.+)$/i.exec(h);
+  return m ? m[1].trim() : '';
+}
+
+// pg_cron sends x-cron-secret (CRON_SECRET). The MAM Worker sends
+// Authorization: Bearer SANDY_SYNC_SECRET after a booking write. Either is enough.
 export function cronAuthorized(req, env) {
-  const expected = env.CRON_SECRET;
-  if (!expected) return true; // local tests; production should set the secret
-  const got = req.headers.get('x-cron-secret') || '';
-  return safeEq(got, expected);
+  const cron = env.CRON_SECRET;
+  const sync = env.SANDY_SYNC_SECRET;
+  if (!cron && !sync) return true; // local tests; production should set a secret
+  const gotCron = req.headers.get('x-cron-secret') || '';
+  if (cron && safeEq(gotCron, cron)) return true;
+  const gotBearer = bearerToken(req);
+  if (sync && gotBearer && safeEq(gotBearer, sync)) return true;
+  return false;
 }
 
 export async function fetchMamBookings(env, fetchFn = fetch) {

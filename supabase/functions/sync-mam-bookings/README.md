@@ -16,3 +16,15 @@ This folder is a **release candidate**. Do not deploy the function, apply the mi
 
 - Deploy the MAM Worker (includes `/api/sandy/bookings` and the Skill Development slug refresh).
 - Put the secrets, deploy this function with `--no-verify-jwt`, then apply `supabase/migration-2026-11-29-mam-bookings.sql` and the cron setup in `supabase/cron-sync-mam-bookings.sql`.
+
+## Instant trigger (this RC)
+
+The MAM Worker POSTs here immediately after a successful booking or group-meeting write (coach session create / move / cancel, group save / delete, Calendly webhook, and the hourly Calendly poll when it actually changes rows). Auth is `Authorization: Bearer $SANDY_SYNC_SECRET` (the same shared secret the function already uses to call the Coach Studio feed) or the existing `x-cron-secret: $CRON_SECRET` header used by pg_cron.
+
+The 15-minute pg_cron job stays in place as a backup. This branch is a **release candidate**: do not deploy the function or the Worker until Scott approves go-live. After approval, deploy the function first (so Bearer auth is live), then the Worker.
+
+## Tests
+
+```
+node tests/mam_bookings_sync.test.mjs
+```

@@ -67,6 +67,12 @@ assert(F.cronAuthorized(new Request('https://x', { headers: { 'x-cron-secret': '
 assert(!F.cronAuthorized(new Request('https://x', { headers: { 'x-cron-secret': 'nope' } }), { CRON_SECRET: 'abc' }), 'wrong cron secret rejected');
 assert(!F.cronAuthorized(new Request('https://x', { headers: { 'x-cron-secret': 'ab' } }), { CRON_SECRET: 'abc' }), 'length-mismatched cron secret rejected');
 assert(F.cronAuthorized(new Request('https://x'), {}), 'cron auth open when no secret is configured (local tests)');
+assert(F.cronAuthorized(new Request('https://x', { headers: { Authorization: 'Bearer sync-secret' } }), { SANDY_SYNC_SECRET: 'sync-secret' }), 'Worker Bearer SANDY_SYNC_SECRET is accepted');
+assert(!F.cronAuthorized(new Request('https://x', { headers: { Authorization: 'Bearer nope' } }), { SANDY_SYNC_SECRET: 'sync-secret' }), 'wrong Bearer secret is rejected');
+assert(!F.cronAuthorized(new Request('https://x'), { SANDY_SYNC_SECRET: 'sync-secret' }), 'missing Bearer is rejected when only SANDY_SYNC_SECRET is set');
+assert(F.cronAuthorized(new Request('https://x', { headers: { Authorization: 'Bearer sync-secret' } }), { CRON_SECRET: 'abc', SANDY_SYNC_SECRET: 'sync-secret' }), 'Bearer works even when CRON_SECRET is also set');
+assert(F.cronAuthorized(new Request('https://x', { headers: { 'x-cron-secret': 'abc' } }), { CRON_SECRET: 'abc', SANDY_SYNC_SECRET: 'sync-secret' }), 'x-cron-secret still works when both secrets are set');
+assert(!F.cronAuthorized(new Request('https://x', { headers: { Authorization: 'Bearer abc' } }), { CRON_SECRET: 'abc', SANDY_SYNC_SECRET: 'sync-secret' }), 'cron secret as Bearer is not accepted');
 
 const restCalls = [];
 const fetchFn = async (url, init = {}) => {
