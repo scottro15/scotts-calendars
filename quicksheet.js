@@ -199,7 +199,14 @@
     fitSubs(); requestAnimationFrame(fitSubs);
     clearTimeout(st.hideT);
   }
+  // smartparse.js is in the 'late' chunk (COS-3). It's normally in long before a tap; if not, open once it is, so the
+  // chips and the saved date/time are never missing.
+  const lateWait = () => (window.SandyLazy && !SandyLazy.loaded('late') ? SandyLazy.ready('late').catch(() => {}) : null);
   function open() {
+    const w = lateWait(); if (w) { w.then(open0); return; }
+    open0();
+  }
+  function open0() {
     if (st.open && !st.edit) { $('qsText').focus(); return; }
     if (st.open && st.edit) { close(); }
     st.edit = null; reset(); st.hideDone = !!(N().SubUI && N().SubUI.hideDone);
@@ -208,6 +215,7 @@
   }
   async function openEdit(target) {
     if (!target || !target.id) return;
+    const w = lateWait(); if (w) await w;
     const a = A(), n = N(), S = SUBS();
     if (st.open && st.edit) { await persist(); } // switching rows (tablet pane): keep what was typed
     let edit = { type: target.type, id: target.id, key: target.key || null, ev: null, item: null };

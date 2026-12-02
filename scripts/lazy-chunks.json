@@ -1,4 +1,5 @@
 {
   "ai": ["ai.js"],
-  "extras": ["launch.js", "welcome.js", "tour.js"]
+  "extras": ["launch.js", "welcome.js", "tour.js"],
+  "late": ["snapview.js", "push.js", "series.js", "smartparse.js"]
 }

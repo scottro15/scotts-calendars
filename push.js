@@ -372,5 +372,13 @@
   function toast(m) { if (window.__app && window.__app.toast) window.__app.toast(m); }
   window.SandyPush = { mount, enable, disable, state, nudge, showInstall, sendTest, platform: () => PLAT, reason };
   // t135u: register the worker on every load (not only when Profile mounts) so the offline page works.
-  if ('serviceWorker' in navigator) window.addEventListener('load', () => setTimeout(() => { try { registration().catch(() => {}); } catch (_) {} }, 1500));
+  // (COS-3: this file now loads after startup, so 'load' has usually fired already; keep the same 1.5 s-after-load timing.)
+  if ('serviceWorker' in navigator) {
+    const reg = () => setTimeout(() => { try { registration().catch(() => {}); } catch (_) {} }, 1500);
+    if (document.readyState === 'complete') {
+      const nav0 = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || null;
+      const left = nav0 && nav0.loadEventEnd ? Math.max(0, 1500 - (performance.now() - nav0.loadEventEnd)) : 0;
+      setTimeout(() => { try { registration().catch(() => {}); } catch (_) {} }, left);
+    } else window.addEventListener('load', reg);
+  }
 })();

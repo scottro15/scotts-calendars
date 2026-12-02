@@ -783,9 +783,11 @@
     e.preventDefault(); els[n].focus();
   });
   /** "This and following" only makes sense after the first occurrence (from the first one it is "all"). */
-  const canFollow = (ev, occKey) => !!(window.SandySeries && occKey && isRecurring(ev) && SandySeries.firstKey(ev) && occKey > SandySeries.firstKey(ev));
+  // series.js lives in the 'late' chunk (COS-3): normally already in; otherwise this waits for it before the scope prompt.
+  const lateReady = () => (window.SandyLazy ? SandyLazy.ready('late') : Promise.resolve());
+  const canFollow = async (ev, occKey) => { await lateReady(); return !!(window.SandySeries && occKey && isRecurring(ev) && SandySeries.firstKey(ev) && occKey > SandySeries.firstKey(ev)); };
   /** Save a split/skip plan from series.js and return a short toast-able undo. */
-  async function applySeriesPlan(plan) { return SandySeries.apply(plan); }
+  async function applySeriesPlan(plan) { await lateReady(); return SandySeries.apply(plan); }
   /** Shift a whole series so its occurrence shown at `shownStart` lands at `start`, with the new length. */
   function shiftSeries(series, shownStart, v) {
     const shift = parseLocal(v.start) - shownStart, len = parseLocal(v.end) - parseLocal(v.start);
@@ -804,7 +806,7 @@
     try {
       if (isRecurring(ev)) {
         const occKey = info.event.extendedProps.occKey;
-        const choice = await askScope({ mode: 'move', occKey, title: ev.title, following: canFollow(ev, occKey) });
+        const choice = await askScope({ mode: 'move', occKey, title: ev.title, following: await canFollow(ev, occKey) });
         if (!choice) { info.revert(); refresh(); return; }
         if (choice === 'one') { await Store.saveMany(detachOccurrence(ev, occKey, times)); toast('Moved this event only'); }
         else if (choice === 'following') {
@@ -1818,6 +1820,7 @@
     if (!list || !list.length) return;
     if (Store.adapter && Store.adapter.remindersSupported === false) { setTimeout(() => toast('Saved. Reminders turn on after the database update.'), 1600); return; }
     if (window.SandyPush) window.SandyPush.nudge();
+    else if (window.SandyLazy && !SandyLazy.loaded('late')) SandyLazy.ready('late').then(() => { if (window.SandyPush) window.SandyPush.nudge(); }, () => {}); // push.js still on its way
   }
   remAdd.addEventListener('click', () => {
     const used = new Set(readReminders()); const pick = (f('allDay').checked ? [1440, 0, 10080] : [30, 10, 60, 1440]).find(m => !used.has(m)) ?? 0;
@@ -1857,7 +1860,7 @@
       let scope = 'all';
       if (existing && editing.recurring && editing.occKey) {
         const seriesChanged = seriesSnap() !== editing.seriesSnap;
-        scope = await askScope({ mode: 'save', occKey: editing.occKey, title: f('event-title').value.trim() || existing.title, following: !existing.seriesId && canFollow(existing, editing.occKey),
+        scope = await askScope({ mode: 'save', occKey: editing.occKey, title: f('event-title').value.trim() || existing.title, following: !existing.seriesId && await canFollow(existing, editing.occKey),
           oneDisabledReason: seriesChanged ? 'You changed the calendar, type or repeat rule, which can only apply to the series (all, or this and following).' : '' });
         if (!scope) return; // Cancel: stay in the editor, nothing saved
       }
@@ -1920,7 +1923,7 @@
     const ev = await Store.get(editing.id); if (!ev) return;
     try {
       if (isRecurring(ev)) {
-        const choice = editing.occKey ? await askScope({ mode: 'delete', occKey: editing.occKey, title: ev.title, following: canFollow(ev, editing.occKey) }) : (confirm(`Delete every occurrence of "${ev.title}"?`) ? 'all' : null);
+        const choice = editing.occKey ? await askScope({ mode: 'delete', occKey: editing.occKey, title: ev.title, following: await canFollow(ev, editing.occKey) }) : (confirm(`Delete every occurrence of "${ev.title}"?`) ? 'all' : null);
         if (!choice) return;
         if (choice === 'one') { await applySeriesPlan(SandySeries.skip(ev, [editing.occKey], await Store.list())); }
         else if (choice === 'following') await applySeriesPlan(SandySeries.endBefore(ev, editing.occKey, await Store.list()));
@@ -1991,7 +1994,6 @@
     document.getElementById('syncBtns').hidden = false;
     document.getElementById('signOutBtn').addEventListener('click', async () => { await Store.auth.signOut(); location.reload(); });
     if (window.SandyAccount) window.SandyAccount.mountAccount({ store: Store, user, mount: document.getElementById('dataSection') });
-    if (window.SandyPush) window.SandyPush.mount({ store: Store, user });
     // invites/admin + feedback, welcome guide, tour: the 'extras' chunk, loaded after startup (lazy.js, speed step B)
     const mountExtras = () => {
       if (window.SandyLaunch) window.SandyLaunch.mount({ store: Store, user, timeZone: () => TZ, setTZ: z => { if (setTZ(z)) { calendar.render(); refresh(); } } });
@@ -2001,7 +2003,11 @@
     const extrasLoad = () => (window.SandyLazy ? SandyLazy.load('extras') : Promise.resolve()).then(mountExtras, e => {
       console.warn(e.message); window.addEventListener('online', extrasLoad, { once: true }); // try again when back online
     });
-    extrasLoad();
+    // push.js is in the 'late' chunk (COS-3): mount its Profile box first (as before), then the extras rows
+    const pushMount = () => { if (window.SandyPush) window.SandyPush.mount({ store: Store, user }); };
+    (window.SandyLazy ? SandyLazy.load('late') : Promise.resolve()).then(pushMount, e => {
+      console.warn(e.message); window.addEventListener('online', () => SandyLazy.load('late').then(pushMount, () => {}), { once: true });
+    }).then(extrasLoad);
     document.getElementById('syncNowBtn').addEventListener('click', () => reloadFromServer(true));
     const local = await Store.localDataForMigration();
     if (local) {

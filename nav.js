@@ -594,6 +594,8 @@
   }
   // ---- Smart quick add (Todoist-style): recognized dates, times and categories show as blue chips while typing.
   const fmtTime = hm => { if (window.SandyTime) return SandyTime.fmtHM(hm, { compact: true }); const [h, m] = hm.split(':').map(Number); return `${(h % 12) || 12}${m ? ':' + String(m).padStart(2, '0') : ''} ${h < 12 ? 'AM' : 'PM'}`; };
+  // smartparse.js / push.js live in the 'late' chunk (COS-3): normally in long before a tap; otherwise wait for it first
+  const lateReady = () => (window.SandyLazy ? SandyLazy.ready('late').catch(() => {}) : Promise.resolve());
   // used by the To-Do "+" sheet (quicksheet.js)
   function parseQuick(text, kind = 'todo', disabled = new Set()) {
     const a = A();
@@ -605,7 +607,7 @@
   // One save path for quick adds. Dated → a scheduled to-do (event kind 'task'); undated → an Inbox jot (to-do or note).
   // opts: { raw, parsed, kind, categoryId, calendar, priority (1-4), reminders [min], description, date, time }
   async function saveQuick(o) {
-    const a = A(); const p = o.parsed || parseQuick(o.raw, o.kind);
+    const a = A(); if (!o.parsed) await lateReady(); const p = o.parsed || parseQuick(o.raw, o.kind);
     const date = o.date !== undefined ? o.date : p.date, time = o.time !== undefined ? o.time : p.time;
     const categoryId = (p.category && p.category.id) || o.categoryId || null;
     const priority = o.priority || p.priority || 4;
@@ -633,6 +635,7 @@
   // opts: same as saveQuick + { edit: { type:'task'|'inbox', id, key?, ev?, item? } }
   async function saveEdit(o) {
     const a = A(); const ed = o.edit; if (!ed || !ed.id) throw new Error('Nothing to edit');
+    if (!o.parsed) await lateReady();
     const p = o.parsed || parseQuick(o.raw, o.kind);
     const date = o.date !== undefined ? o.date : p.date, time = o.time !== undefined ? o.time : p.time;
     const categoryId = (p.category && p.category.id) || o.categoryId || null;
@@ -663,7 +666,7 @@
       };
       await a.Store.save(next); if (a.refresh) a.refresh();
       if (window.__app && typeof window.__app.afterReminders === 'function') window.__app.afterReminders(next.reminders);
-      else if (next.reminders && next.reminders.length && window.SandyPush) SandyPush.nudge();
+      else if (next.reminders && next.reminders.length) lateReady().then(() => window.SandyPush && SandyPush.nudge());
       return { sel: `[data-ev="${CSS.escape(next.id)}"]`, msg: 'Saved', ev: next, reminders: next.reminders };
     }
 
@@ -681,7 +684,7 @@
       await a.Store.save(ev);
       await Inbox.remove(it.id).catch(() => {});
       if (a.refresh) a.refresh();
-      if (ev.reminders && ev.reminders.length && window.SandyPush) SandyPush.nudge();
+      if (ev.reminders && ev.reminders.length) lateReady().then(() => window.SandyPush && SandyPush.nudge());
       return { sel: `[data-ev="${CSS.escape(ev.id)}"]`, msg: 'Scheduled', ev, reminders: ev.reminders };
     }
     const body = (o.kind === 'note' ? o.raw.trim() : title) + (desc ? '\n' + desc : '');
@@ -947,6 +950,7 @@
   // Leave-by alerts switches (Profile → Home). Alerts are per account; "use my location" is per device.
   async function paintLeaveAlerts() {
     if (!window.SandyLeave || !$('leaveAlerts')) return;
+    await lateReady();
     const signedIn = !!sbc(); const p = await SandyLeave.getAlertPrefs();
     const al = $('leaveAlerts'), ea = $('leaveEarly'), ul = $('leaveUseLoc'), msg = $('leaveMsg');
     al.checked = signedIn && p.alerts; al.disabled = !signedIn;
@@ -960,7 +964,7 @@
     try {
       if (t.id === 'leaveUseLoc') { SandyLeave.setUseLoc(t.checked); toast(t.checked ? 'Will use your location near leave time' : 'Leave-by times use home only'); }
       else if (t.id === 'leaveAlerts') {
-        t.disabled = true;
+        t.disabled = true; await lateReady();
         if (t.checked && window.SandyPush && (await SandyPush.state()) !== 'on') await SandyPush.enable();
         await SandyLeave.setAlertPrefs({ alerts: t.checked });
         toast(t.checked ? 'Leave-by alerts on' : 'Leave-by alerts off');

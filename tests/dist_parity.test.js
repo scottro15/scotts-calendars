@@ -88,7 +88,7 @@ const FLOWS = [
     await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForFunction(() => navigator.serviceWorker.controller && window.SandyNav, null, { timeout: 15000 });
     await p.waitForTimeout(1500); await ctx.setOffline(true);
     if (variant === 'dist') { const st = await p.evaluate(async () => { const out = {}; for (const u of Object.values(window.__lazyFiles).flat()) { try { const r = await fetch(u); out[u.split('?')[0]] = r.ok && (await r.text()).length; } catch (e) { out[u.split('?')[0]] = 'ERR ' + e.message; } } return out; });
-      console.log('# offline chunk fetch via SW (dist):', JSON.stringify(st)); if (Object.keys(st).length !== 2 || !Object.values(st).every(v => typeof v === 'number' && v > 1000)) errs.push('offline chunks not served by the SW ' + JSON.stringify(st)); }
+      console.log('# offline chunk fetch via SW (dist):', JSON.stringify(st)); if (Object.keys(st).length !== 3 || !Object.values(st).every(v => typeof v === 'number' && v > 1000)) errs.push('offline chunks not served by the SW ' + JSON.stringify(st)); }
     await p.reload(); await p.waitForTimeout(2500); }],
 ];
 (async () => {
@@ -112,7 +112,7 @@ const FLOWS = [
         ok(!a.errs.length && !b.errs.length, `${tag} ${flow}: no errors (src ${a.errs.join(' | ') || '-'}; dist ${b.errs.join(' | ') || '-'})`);
         if (res.skip) { ok(!a.errs.length && !b.errs.length, `${tag} ${flow}: handled (dist) / n.a. (src)`); if (fs.existsSync(a.shot)) fs.unlinkSync(a.shot); continue; }
         const NF = fs.readFileSync(__dirname + '/../scripts/app-files.txt', 'utf8').split('\n').filter(Boolean).length + 1; // + early.js
-        if (flow !== 'offline-sw' && flow !== 'sign-in') ok(b.dist && b.appScripts === 4 && ['dist/ai.js', 'dist/extras.js'].every(x => b.scripts.includes(x)) && !a.dist && a.appScripts === NF, `${tag} ${flow}: dist run = dist/early.js + dist/app.js + lazy dist/ai.js, dist/extras.js; src run = the ${NF} plain files (${b.appScripts}: ${b.scripts.filter(s => /dist/.test(s)).join(' ')} / ${a.appScripts})`);
+        if (flow !== 'offline-sw' && flow !== 'sign-in') ok(b.dist && b.appScripts === 5 && ['dist/ai.js', 'dist/extras.js', 'dist/late.js'].every(x => b.scripts.includes(x)) && !a.dist && a.appScripts === NF, `${tag} ${flow}: dist run = dist/early.js + dist/app.js + lazy dist/late.js, dist/ai.js, dist/extras.js; src run = the ${NF} plain files (${b.appScripts}: ${b.scripts.filter(s => /dist/.test(s)).join(' ')} / ${a.appScripts})`);
         ok(a.text === b.text, `${tag} ${flow}: same visible text${a.text === b.text ? '' : `\n   src:  ${a.text.slice(0, 300)}\n   dist: ${b.text.slice(0, 300)}`}`);
         const la = a.lay.split('|'), lb = b.lay.split('|'); const oa = la.filter(x => !lb.includes(x)), ob = lb.filter(x => !la.includes(x)); ok(a.lay === b.lay, `${tag} ${flow}: same layout of buttons/headings/fields${a.lay === b.lay ? '' : ` (only src: ${oa.slice(0, 4).join(' ')} | only dist: ${ob.slice(0, 4).join(' ')})`}`);
         const d = diff(a.shot, b.shot); ok(d < 0.006, `${tag} ${flow}: screenshots match (${(d * 100).toFixed(2)}% of pixels differ)`);
