@@ -39,8 +39,8 @@
   <title>SANDY — the scheduling app</title>
   <!-- t200u: the stylesheets are linked just after the inline skeleton at the top of <body>, so the skeleton paints the
        moment the HTML arrives instead of waiting for ~33 KB of CSS; these preloads start the download straight away. -->
-  <link rel="preload" as="style" href="dist/styles.css?v=20261201-readable-titles" fetchpriority="high">
-  <link rel="preload" as="style" href="dist/tablet.css?v=20261201-readable-titles" media="(min-width: 768px)">
+  <link rel="preload" as="style" href="dist/styles.css?v=20261202-defer-startup" fetchpriority="high">
+  <link rel="preload" as="style" href="dist/tablet.css?v=20261202-defer-startup" media="(min-width: 768px)">
   <!-- Skeleton loading screen (Scott 2026-11-01 t174u; every open since 2026-11-14 t200u): a top bar, nav and shimmering
        blocks shaped like Today / Home / To-Do, painted from this inline CSS + the first script in <body>, before the
        stylesheets or any app JS arrive. Cross-fades out as the real page fills in. -->
@@ -125,8 +125,8 @@
     } catch (_) {}
   })();
   </script>
-  <link rel="stylesheet" href="dist/styles.css?v=20261201-readable-titles" onload="document.documentElement.classList.add('css-ok')" onerror="document.documentElement.classList.add('css-ok')">
-  <link rel="stylesheet" href="dist/tablet.css?v=20261201-readable-titles" media="(min-width: 768px)">
+  <link rel="stylesheet" href="dist/styles.css?v=20261202-defer-startup" onload="document.documentElement.classList.add('css-ok')" onerror="document.documentElement.classList.add('css-ok')">
+  <link rel="stylesheet" href="dist/tablet.css?v=20261202-defer-startup" media="(min-width: 768px)">
   <script>document.documentElement.classList.add('css-ok'); /* scripts wait for the stylesheet above, so it has loaded by now */</script>
   <!-- Sign-in gate (only shown when Supabase sync is configured) -->
   <div id="authGate" class="auth-gate" hidden>
@@ -570,11 +570,11 @@
        paint while these ~500 KB download instead of after (t174u load-time checkup). Order is unchanged for the app. -->
   <script src="config.js"></script>
   <!-- app-scripts:start (scripts/build-dist.mjs) -->
-  <script src="dist/early.js?v=20261201-readable-titles"></script>
+  <script src="dist/early.js?v=20261202-defer-startup"></script>
   <script src="vendor/fullcalendar.min.js"></script>
   <script src="vendor/supabase.min.js"></script>
-  <script>window.__lazyFiles = {"ai":["dist/ai.js?v=20261201-readable-titles"],"extras":["dist/extras.js?v=20261201-readable-titles"],"late":["dist/late.js?v=20261201-readable-titles"]};</script>
-  <script src="dist/app.js?v=20261201-readable-titles"></script>
+  <script>window.__lazyFiles = {"ai":["dist/ai.js?v=20261202-defer-startup"],"extras":["dist/extras.js?v=20261202-defer-startup"],"late":["dist/late.js?v=20261202-defer-startup"]};</script>
+  <script src="dist/app.js?v=20261202-defer-startup"></script>
   <!-- app-scripts:end -->
 </body>
 </html>
