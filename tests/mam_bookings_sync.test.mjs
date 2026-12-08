@@ -55,6 +55,16 @@ const cx = plan.upserts.find(e => e.externalId === 'mam:cnx-1');
 assert(cx && cx.canceled === true && cx.title.includes('Sam'), 'standalone canceled booking stays on the calendar');
 assert(plan.upserts.filter(e => e.externalId === 'mam:coach-new').length === 1, 'no duplicate for the moved booking');
 
+// ---- Reminders (Scott 2026-12-08): 1 hour and 30 minutes before every booked appointment
+assert(JSON.stringify(ev.reminders) === '[60,30]', 'new bookings get reminders 1 hour and 30 minutes before');
+assert(JSON.stringify(canceled.reminders) === '[]', 'canceled bookings get no reminders');
+assert(JSON.stringify(eventFromBooking({ id: 'r1', source: 'coach', status: 'active', title: 'x', start_time: '2026-12-02T20:00:00.000Z', reminders: [15] }, 'o').reminders) === '[15]', 'the feed can send its own reminder times');
+assert(JSON.stringify(moved.reminders) === '[60,30]', 'a moved booking (new event) gets the reminders');
+const plan2 = applyMamBookings([{ id: 'row-none', externalId: 'mam:n1', source: 'coach', start: '2026-12-02T14:00', title: 't', reminders: [] }], { bookings: [{ id: 'n1', source: 'coach', status: 'active', title: 'Skill Development · Jon Gray', start_time: '2026-12-02T20:00:00.000Z' }] }, { ownerId: 'o' });
+assert(JSON.stringify(plan2.upserts[0].reminders) === '[60,30]' && plan2.upserts[0].title === 'Skill Development · Jon Gray', 'events already synced without reminders get them, and the full name');
+const plan3 = applyMamBookings([{ id: 'row-c', externalId: 'mam:c9', source: 'coach', start: '2026-12-02T14:00', title: 't', reminders: [60, 30] }], { bookings: [{ id: 'c9', source: 'coach', status: 'canceled', title: 't', start_time: '2026-12-02T20:00:00.000Z' }] }, { ownerId: 'o' });
+assert(JSON.stringify(plan3.upserts[0].reminders) === '[]', 'canceling a booking clears its reminders');
+
 // ---- Edge Function: auth, fetch, persist (mocked fetch; temp file so Node can import the typeless TS)
 const dir = mkdtempSync(join(tmpdir(), 'mamfn-'));
 const src = readFileSync(new URL('../supabase/functions/sync-mam-bookings/index.ts', import.meta.url), 'utf8')

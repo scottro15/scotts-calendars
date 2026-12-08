@@ -73,8 +73,18 @@ function toRow(ev, ownerId) {
     end_at: ev.end ? (ev.end.length === 16 ? ev.end + ':00' : ev.end) : null,
     time_zone: 'America/Chicago',
     recur_freq: 'none', recur_interval: 1, location: ev.location || '', notes: ev.notes || '',
-    is_task: false, example: false, source: ev.source, canceled: !!ev.canceled, external_id: ev.externalId
+    is_task: false, example: false, source: ev.source, canceled: !!ev.canceled, external_id: ev.externalId,
+    ...(Array.isArray(ev.reminders) ? { reminders: ev.reminders } : {})
   };
+}
+// If the database hasn't got the reminders column yet, save the event without reminders rather than not at all
+async function write(env, path, method, row, fetchFn) {
+  let r = await rest(env, path, { method, body: JSON.stringify(row) }, fetchFn);
+  if (!r.ok && 'reminders' in row && r.status === 400) {
+    const t = await r.text().catch(() => '');
+    if (/reminders/i.test(t)) { const { reminders, ...rest2 } = row; r = await rest(env, path, { method, body: JSON.stringify(rest2) }, fetchFn); }
+  }
+  return r;
 }
 
 export async function persistSync(env, { upserts, deletes }, ownerId, fetchFn = fetch) {
@@ -89,10 +99,10 @@ export async function persistSync(env, { upserts, deletes }, ownerId, fetchFn = 
     if (!ev.start) continue;
     const row = toRow(ev, ownerId);
     if (ev.id) {
-      const r = await rest(env, `events?id=eq.${encodeURIComponent(ev.id)}`, { method: 'PATCH', body: JSON.stringify(row) }, fetchFn);
+      const r = await write(env, `events?id=eq.${encodeURIComponent(ev.id)}`, 'PATCH', row, fetchFn);
       if (!r.ok) throw new Error(`patch HTTP ${r.status}`);
     } else {
-      const r = await rest(env, 'events', { method: 'POST', body: JSON.stringify(row) }, fetchFn);
+      const r = await write(env, 'events', 'POST', row, fetchFn);
       if (!r.ok) throw new Error(`insert HTTP ${r.status}`);
     }
     saved++;

@@ -2,6 +2,14 @@
 export const TZ = 'America/Chicago';
 export const EXT_PREFIX = 'mam:';
 export const SOURCES = ['calendly', 'coach', 'group'];
+// Scott (2026-12-08): every booked appointment reminds him 1 hour and 30 minutes before.
+// The MAM feed can send its own list (minutes before); these are used when it doesn't.
+export const DEFAULT_REMINDERS = [60, 30];
+export function bookingReminders(b) {
+  if (b && b.status === 'canceled') return [];
+  const list = Array.isArray(b && b.reminders) ? b.reminders : DEFAULT_REMINDERS;
+  return [...new Set(list.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n <= 59940))].sort((a, z) => z - a).slice(0, 6);
+}
 
 export function extId(id) {
   const s = String(id || '');
@@ -45,6 +53,7 @@ export function eventFromBooking(b, ownerId) {
     source,
     canceled: b.status === 'canceled',
     externalId: extId(b.id),
+    reminders: bookingReminders(b),
     kind: 'event',
     recurrence: { freq: 'none', interval: 1 },
     owner_id: ownerId || null
@@ -75,7 +84,8 @@ export function applyMamBookings(existing, payload, { ownerId } = {}) {
     seen.add(externalId);
     const patch = eventFromBooking(b, ownerId);
     const prev = byExt.get(externalId);
-    if (prev) upserts.push({ ...prev, ...patch, id: prev.id, notes: prev.notes || '', reminders: prev.reminders || [] });
+    // reminders Scott set himself on an event stay; events with none get the booking reminders
+    if (prev) upserts.push({ ...prev, ...patch, id: prev.id, notes: prev.notes || '', reminders: patch.canceled ? [] : (prev.reminders && prev.reminders.length ? prev.reminders : patch.reminders) });
     else upserts.push(patch);
   }
   const deletes = [];
